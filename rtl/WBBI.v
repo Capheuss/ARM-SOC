@@ -1,8 +1,6 @@
 module MASTER (
     input rst_i,
     input clk_i,
-    input mem_req,
-    input mwr_arm,
     input memoryRead,
     input memoryWrite,
     input [25:0] addressBus,
@@ -21,18 +19,15 @@ module MASTER (
     inout [31:0] dataBus
 );
 
-localparam read_ssp_adr = 26'h0010001,
-        write_ssp_adr = 26'h0010000,
-        access_mem_adr = 26'h000ffff;
+localparam mem_end = 26'h0007ff,
+        mem_start = 26'h0;
 
-wire read_ssp = (addressBus == read_ssp_adr);
-wire write_ssp = (addressBus == write_ssp_adr);
-wire access_mem = (26'h0000000 <= addressBus) && (addressBus <= access_mem_adr);
+wire adr_valid = (addressBus >= mem_start) && (addressBus <= mem_end);
 
 reg [25:0] prev_adr;
 wire adr_done = (addressBus == prev_adr);
-wire master_start = (read_ssp || write_ssp || access_mem);
-wire mem_start_cond = (access_mem) ? memoryRead : master_start;
+
+wire cmd_done = (adr_done || stb_o);
 
 //set tagn_o to 0 (not user defined).
 assign tagn_o = 1'b0;
@@ -49,42 +44,23 @@ always @(posedge clk_i ) begin
 end
 
 //adr_o 
-reg [25:0] adr_o_buf;
-assign adr_o = adr_o_buf;
-always @(posedge clk_i ) begin
-    if (!rst_i) begin
-        adr_o_buf <= 26'bz;
-    end else if (!cyc_o && master_start && !adr_done && mem_start_cond) begin
-        adr_o_buf <= addressBus;
-    end 
-end
+assign adr_o = (!ack_i) ? addressBus : 32'bz;
 
 //we_o control
-reg we_o_buf;
-assign we_o = we_o_buf;
-always @(posedge clk_i ) begin
-    if (!rst_i) begin
-        we_o_buf <= 1'b0;
-    end else begin
-        if (write_ssp && !cyc_o && !adr_done) begin
-            we_o_buf <= 1'b1;
-        end else if (!write_ssp) begin
-            we_o_buf <= 1'b0;
-        end
-    end
-end
+assign we_o = (memoryWrite) ? memoryWrite : memoryRead;
 
 //dat_o control
-assign dat_o = (we_o) ? dataBus : 32'bz;
+assign dat_o = (memoryWrite) ? dataBus : 32'bz;
 
 //stb_o control
 reg stb_o_buf;
 assign stb_o = stb_o_buf;
+
 always @(posedge clk_i ) begin
     if (!rst_i) begin
         stb_o_buf <= 1'b0;
     end else begin
-        if (master_start && !cyc_o && !adr_done && mem_start_cond) begin
+        if (!cmd_done && adr_valid) begin
             stb_o_buf <= 1'b1;
         end else if (ack_i) begin
             stb_o_buf <= 1'b0;
@@ -93,33 +69,19 @@ always @(posedge clk_i ) begin
 end
 
 //cyc_o control
-reg cyc_o_buf;
-assign cyc_o = cyc_o_buf;
-always @(posedge clk_i ) begin
-    if (!rst_i) begin
-        cyc_o_buf <= 1'b0;
-    end else begin
-        if (master_start && !cyc_o && !adr_done && mem_start_cond) begin
-            cyc_o_buf <= 1'b1;
-        end else if (ack_i) begin
-            cyc_o_buf <= 1'b0;
-        end
-    end
-end
+assign cyc_o = stb_o_buf;
 
 //dataBus output control
 reg [31:0] dataBus_buf;
 assign dataBus = (memoryRead) ? dataBus_buf : 32'bz;
-always @(negedge clk_i ) begin
+
+always @(posedge clk_i) begin
     if (!rst_i) begin
-        dataBus_buf <= 32'bz;
+        dataBus_buf = 32'bz;
     end else begin
-        if ((read_ssp || access_mem) && ack_i) begin
-            dataBus_buf <= dat_i;
-        end
+        if (memoryRead && ack_i) dataBus_buf <= dat_i;
     end
 end
-
     
 endmodule
 
@@ -127,49 +89,43 @@ endmodule
 module SLAVE (
     input rst_i,
     input clk_i,
+
+    //Master signals
     input [31:0] dat_i,
     input [25:0] adr_i,
-    input tagn_i,
+    input tag1_i,
     input we_i,
     input stb_i,
     input cyc_i,
 
-    output [25:0] mem_adr_o,
-    output mem_r_o,
-    output mem_w_o,
-    output ssp_sel_o,
-    output ssp_w_o,
-    output [31:0] dat_o,
-    output tagn_o,
+    output reg [31:0] dat_o,
+    output tag1_o,
     output ack_o,
 
-    inout [31:0] dataBus
+    //Cache Controller signals
+    input [31:0] cmc_data_i,
+
+    output reg [31:0] cmc_adr_o,
+    output [31:0] cmc_data_o,
+    output cmc_r_o,
+    output cmc_w_o
 );
-
-localparam read_ssp_adr = 26'h0010001,
-        write_ssp_adr = 26'h0010000,
-        access_mem_adr = 26'h000ffff;
-
-wire read_ssp = (adr_i == read_ssp_adr);
-wire write_ssp = (adr_i == write_ssp_adr);
-wire access_mem = (26'h0000000 <= adr_i) && (adr_i <= access_mem_adr);
-wire access_ssp = (read_ssp || write_ssp);
 
 reg cmd_serv;
 wire new_cmd = (stb_i && cyc_i);
 wire cmd_done = (!stb_i && !cyc_i);
 
-wire [31:0] read_data = (read_ssp) ? {24'b0, dataBus[7:0]} : dataBus;
-assign dataBus = (write_ssp) ? {24'b0, dat_i[7:0]} : 32'bz;
+wire send_ack = (tag1_i && !we_i) || we_i;
 
-//set mem_w_o to zero (ARM core will never write to memory block)
-assign mem_w_o = 1'b0;
+assign cmc_data_o = (we_o) ? dat_i : 32'bz;
+assign dat_o = (!we_i) ? cmc_data_i : 32'bz;
 
-//set tagn_o to zero (not user defined)
-assign tagn_o = 1'b0;
+//set read/write signal
+assign cmc_r_o = (!cmd_done) ? !we_i : 1'b0;
+assign cmc_w_o = (new_cmd) ? we_i : 1'b0;
 
-//set value of dat_o
-assign dat_o = (!write_ssp) ? read_data : 32'bz;
+//set tag1_o to pause processor until data_out_ready signal
+assign tag1_o = (!we_i && new_cmd) ? !tag1_i : 1'b0;
 
 //set ack_o
 assign ack_o = cmd_serv;
@@ -177,7 +133,7 @@ always @(negedge clk_i ) begin
     if (!rst_i) begin
         cmd_serv <= 1'b0;
     end else begin
-        if (new_cmd && !cmd_serv) begin
+        if (new_cmd && !cmd_serv && send_ack) begin
             cmd_serv <= 1'b1;
         end else if (cmd_done) begin
             cmd_serv <= 1'b0;
@@ -185,64 +141,24 @@ always @(negedge clk_i ) begin
     end
 end
 
+always @(negedge clk_i) begin
+    if (!rst_i) begin
+        dat_o <= 32'bz;
+    end else begin
+        if(new_cmd && !cmd_serv && !we_i && tag1_i) dat_o <= cmc_data_i;
+    end
+end
+
 //set memory address to access
-reg [25:0] mem_adr_o_buf;
-assign mem_adr_o = mem_adr_o_buf;
 always @(negedge clk_i ) begin
     if (!rst_i) begin
-       mem_adr_o_buf <= 26'bz; 
+       cmc_adr_o <= 32'bz; 
     end else begin
-        if (new_cmd && access_mem) begin
-            mem_adr_o_buf <= adr_i;
+        if (new_cmd) begin
+            cmc_adr_o <= {6'b0, adr_i};
         end
     end
 end
-
-//set mem_r_o
-reg mem_r_o_buf;
-assign mem_r_o = mem_r_o_buf;
-always @(negedge clk_i ) begin
-    if (!rst_i) begin
-        mem_r_o_buf <= 1'b0;
-    end else begin
-        if (access_mem && new_cmd && !cmd_serv) begin
-            mem_r_o_buf <= 1'b1;
-        end else if (!access_mem || cmd_done) begin
-            mem_r_o_buf <= 1'b0;
-        end
-    end
-end
-
-//set ssp_sel_o
-reg ssp_sel_o_buf;
-assign ssp_sel_o = ssp_sel_o_buf;
-always @(negedge clk_i ) begin
-    if (!rst_i) begin
-        ssp_sel_o_buf <= 1'b0;
-    end else begin
-        if (new_cmd && access_ssp && !cmd_serv) begin
-            ssp_sel_o_buf <= 1'b1;
-        end else if (!access_ssp || cmd_done) begin
-            ssp_sel_o_buf <= 1'b0;
-        end
-    end
-end
-
-//set ssp_w_o
-reg ssp_w_o_buf;
-assign ssp_w_o = ssp_w_o_buf;
-always @(negedge clk_i ) begin
-    if (!rst_i) begin
-        ssp_w_o_buf <= 1'b0;
-    end else begin
-        if (new_cmd && access_ssp && !cmd_serv) begin
-            ssp_w_o_buf <= we_i;
-        end else if (!access_ssp || cmd_done) begin
-            ssp_w_o_buf <= 1'b0;
-        end
-    end
-end
-
 
 endmodule
 
@@ -250,69 +166,74 @@ endmodule
 module wbbi (
     input clk_i,
     input rst_i,
-    input mem_req,
-    input mwr_arm,
+
+    //Master signals
     input memoryRead,
     input memoryWrite,
     input [25:0] addressBus,
-
-    output [25:0] mem_adr_o,
-    output mem_r_o,
-    output mem_w_o,
-    output ssp_sel_o,
-    output ssp_w_o,
-
     inout [31:0] m_dataBus,
-    inout [31:0] s_dataBus
+
+    //Slave signals
+    input [31:0] cmc_data_i,
+    input cmc_data_ready,
+
+    output [25:0] cmc_adr_o,
+    output cmc_r_o,
+    output cmc_w_o,
+    output [31:0] cmc_data_o
+
+    output arm_pause
 );
 
 wire [31:0] dat_miso, dat_mosi;
 wire [25:0] adr;
-wire we, stb, ack, cyc, tagn_mosi, tagn_miso;
+wire we, stb, ack, cyc;
 
 MASTER wish_master (    
-    rst_i,
-    clk_i,
-    mem_req,
-    mwr_arm,
-    memoryRead,
-    memoryWrite,
-    addressBus,
+    .rst_i(rst_i),
+    .clk_i(clk_i),
+    .memoryRead(memoryRead),
+    .memoryWrite(memoryWrite),
+    .addressBus(addressBus),
 
-    dat_miso,
-    ack,
-    tagn_miso,
+    .dat_i(dat_miso),
+    .ack_i(ack),
+    .tagn_i(),
 
-    adr,
-    dat_mosi,
-    we,
-    stb,
-    cyc,
-    tagn_mosi,
+    .adr_o(adr),
+    .dat_o(dat_mosi),
+    .we_o(we),
+    .stb_o(stb),
+    .cyc_o(cyc),
+    .tagn_o(),
 
-    m_dataBus
+    .dataBus(m_dataBus)
 );
 
 SLAVE wish_slave (
-    rst_i,
-    clk_i,
-    dat_mosi,
-    adr,
-    tagn_mosi,
-    we,
-    stb,
-    cyc,
+    .rst_i(rst_i),
+    .clk_i(clk_i),
 
-    mem_adr_o,
-    mem_r_o,
-    mem_w_o,
-    ssp_sel_o,
-    ssp_w_o,
-    dat_miso,
-    tagn_miso,
-    ack,
+    //Master signals
+    .dat_i(dat_mosi),
+    .adr_i(adr),
+    .tag1_i(),
+    .we_i(we),
+    .stb_i(stb),
+    .cyc_i(cyc),
 
-    s_dataBus
+    .dat_o(dat_miso),
+    .ack_o(ack),
+
+    //Cache Controller signals
+    .cmc_data_i(cmc_data_i),
+    .tag1_i(cmc_data_ready),
+
+    .tag1_o(arm_pause),
+    .cmc_adr_o(cmc_adr_o),
+    .cmc_data_o(cmc_data_o),
+    .cmc_r_o(cmc_r_o),
+    .cmc_w_o(cmc_w_o)
 );
     
 endmodule

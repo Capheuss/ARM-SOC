@@ -173,14 +173,11 @@ begin
   #100 clk = ~clk;
 
 // clear
-  reg ssp_clear;
   initial
 	begin
 		clear = 0;
-		ssp_clear = 0;
 		#150
 		clear = 1;
-		ssp_clear = 1;
 	end
 
   always
@@ -189,64 +186,50 @@ begin
 		if (`SCAN_CIRCULAR) scanin = scanout;
 	end
 
-  wire clock, ssp_clk, ssp_fss, ssp_w, ssp_d, oe_b;
-  wire [1:0] ssp_intr;
-  wire [31:0] dataBus_slave;
+  wire clock, reset;
+  wire [31:0] cmc_dataBus, slave_dataBus, cmc_addressBus;
+  wire cmc_read, cmc_write, arm_pause;
 
-  wire rst;
-
-  ssp SSP (	.PCLK(clock), 
-  		.CLEAR_B(ssp_clear), 
-		.SSPCLKIN(ssp_clk), 
-		.PSEL(ssp_sel), 
-		.PWRITE(ssp_w), 
-		.SSPFSSIN(ssp_fss), 
-		.SSPRXD(ssp_d), 
-		.PWDATA(dataBus_slave[7:0]),
-		.SSPCLKOUT(ssp_clk), 
-		.SSPFSSOUT(ssp_fss), 
-		.SSPTXD(ssp_d), 
-		.SSPOE_B(oe_b), 
-		.SSPTXINTR(ssp_intr[1]), 
-		.SSPRXINTR(ssp_intr[0]), 
-		.PRDATA(dataBus_slave[7:0]));
+  wire mem_rw, mem_enable;
+  wire [31:0] l1_l2_mem_addr, l1_l2_mem_data;
 
   cmu CMU (	.clk_i(clk), 
   		.clear_i(clear), 
-  		.ssp_intr_i(ssp_intr), 
+  		.arm_pause(arm_pause), 
   		.phi1(phi1), 
   		.phi2(phi2), 
-		.clear_o(rst), 
+		.clear_o(reset), 
 		.clk_o(clock));
 
-  wire [25:0] addressBus_slave;
-  wire mem_r, mem_w;
-  memory MEM( 	.dataBus(dataBus_slave), 
-		.addressBus(addressBus_slave), 
-		.r(mem_r), 
-		.w(mem_w), 
-		.phi1(phi1), 
-		.phi2(phi2));
+  mem MEM( 	.dataBus(l1_l2_mem_data),
+		.addressBus(l1_l2_mem_addr),
+		.clk(clock), 
+		.rw(mem_rw), 
+		.en(mem_enable));
+		
+  wbbi WBBI (	.clk_i(clock),
+    .rst_i(reset),
 
-  wire mem_req = (r || w);
-  wbbi WBBI (	.clk_i(clock), 
-  		.rst_i(rst), 
-		.mem_req(mem_req), 
-		.mwr_arm(w), 
-		.memoryRead(r), 
-		.memoryWrite(w), 
-		.addressBus(addressBus),
-  		.mem_adr_o(addressBus_slave), 
-		.mem_r_o(mem_r), 
-		.mem_w_o(mem_w), 
-		.ssp_sel_o(ssp_sel), 
-		.ssp_w_o(ssp_w),
-		.m_dataBus(dataBus), 
-		.s_dataBus(dataBus_slave));
+    //Master signals
+    .memoryRead(r),
+    .memoryWrite(w),
+    .addressBus(addressBus),
+    .m_dataBus(dataBus),
+
+    //Slave signals
+    .cmc_data_i(cmc_dataBus),
+    .cmc_data_ready(cmc_data_ready),
+
+    .cmc_adr_o(cmc_addressBus),
+    .cmc_r_o(cmc_read),
+    .cmc_w_o(cmc_write),
+    .cmc_data_o(slave_dataBus),
+
+    .arm_pause(arm_pause));
 
   arm ARM( 	.phi1(phi1), 
-		.phi2(phi2), 
-		.clear(rst),
+		.phi2(phi2),
+		.clear(reset),
 		.test(test),
 		.scanin(scanin),
 		.scanout(scanout),
