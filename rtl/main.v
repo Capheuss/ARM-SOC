@@ -153,81 +153,129 @@ begin
 		end
 	end
 
-// scan stuff
+	// scan stuff
+	initial
+		begin
+			scanin 	= 0;
+			test 	= 0;
+		end
 
-  initial
-	begin
-		scanin 	= 0;
-		test 	= 0;
-	end
+	// clocks
+	reg clk;
 
-// clocks
-  reg clk;
+	initial
+		begin
+			clk = 0;
+		end
 
-  initial
-	begin
-		clk = 0;
-	end
+	always 
+	#100 clk = ~clk;
 
-  always 
-  #100 clk = ~clk;
+	// clear
+	initial
+		begin
+			clear = 0;
+			#150
+			clear = 1;
+		end
 
-// clear
-  initial
-	begin
-		clear = 0;
-		#150
-		clear = 1;
-	end
+	always
+		begin
+		@(negedge phi1) 
+			if (`SCAN_CIRCULAR) scanin = scanout;
+		end
 
-  always
-  	begin
-  	@(negedge phi1) 
-		if (`SCAN_CIRCULAR) scanin = scanout;
-	end
+	wire clock, reset;
+	wire [31:0] cmc_dataBus, slave_dataBus, cmc_addressBus;
+	wire cmc_read, cmc_write, arm_pause;
 
-  wire clock, reset;
-  wire [31:0] cmc_dataBus, slave_dataBus, cmc_addressBus;
-  wire cmc_read, cmc_write, arm_pause;
+	wire mem_rw, mem_enable;
+	wire [31:0] l1_l2_mem_addr, l1_l2_mem_data;
 
-  wire mem_rw, mem_enable;
-  wire [31:0] l1_l2_mem_addr, l1_l2_mem_data;
-
-  cmu CMU (	.clk_i(clk), 
-  		.clear_i(clear), 
-  		.arm_pause(arm_pause), 
-  		.phi1(phi1), 
-  		.phi2(phi2), 
+	cmu CMU (	
+		.clk_i(clk), 
+		.clear_i(clear), 
+		.arm_pause(arm_pause), 
+		.phi1(phi1), 
+		.phi2(phi2), 
 		.clear_o(reset), 
-		.clk_o(clock));
+		.clk_o(clock)
+	);
 
-  mem MEM( 	.dataBus(l1_l2_mem_data),
+	mem memoryFile( 	
+		.dataBus(l1_l2_mem_data),
 		.addressBus(l1_l2_mem_addr),
 		.clk(clock), 
 		.rw(mem_rw), 
-		.en(mem_enable));
-		
-  wbbi WBBI (	.clk_i(clock),
-    .rst_i(reset),
+		.en(mem_enable)
+	);
+	
+	// TODO:
+	l1cache L1Cache(
+		.clk(),
+		.addr(),
+		.rw(),
+		.enable(),
+		.data_out(),
+		.hit()
+	);
 
-    //Master signals
-    .memoryRead(r),
-    .memoryWrite(w),
-    .addressBus(addressBus),
-    .m_dataBus(dataBus),
+	// TODO:
+	l1cache L2Cache(
+		.clk(),
+		.addr(),
+		.rw(),
+		.enable(),
+		.data_out(),
+		.hit()
+	);
 
-    //Slave signals
-    .cmc_data_i(cmc_dataBus),
-    .cmc_data_ready(cmc_data_ready),
+	// TODO:
+	cachememcontroller CacheMemoryController(
+		.clk(),
+		.reset_b(),
+		.addr(),
+		.data(),
+		.read(),
+		.write(),
+		.data_out(),
+		.data_out_read(),
+		.l1_l2_mem_addr(),
+		.l1_l2_mem_data(),
+		.l1_hit(),
+		.l1_rw(),
+		.l1_enable(),
+		.l2_hit(),
+		.l2_rw(),
+		.l2_enable(),
+		.mem_rw(),
+		.mem_enable()
+	);
 
-    .cmc_adr_o(cmc_addressBus),
-    .cmc_r_o(cmc_read),
-    .cmc_w_o(cmc_write),
-    .cmc_data_o(slave_dataBus),
+	wbbi WBBI (	
+		.clk_i(clock),
+		.rst_i(reset),
 
-    .arm_pause(arm_pause));
+		//Master signals
+		.memoryRead(r),
+		.memoryWrite(w),
+		.addressBus(addressBus),
+		.m_dataBus(dataBus),
 
-  arm ARM( 	.phi1(phi1), 
+		//Slave signals
+		.cmc_data_i(cmc_dataBus),
+		.cmc_data_ready(cmc_data_ready),
+
+		.cmc_adr_o(cmc_addressBus),
+		.cmc_r_o(cmc_read),
+		.cmc_w_o(cmc_write),
+		.cmc_data_o(slave_dataBus),
+
+		.arm_pause(arm_pause)
+	);
+
+	arm ARM( 	
+		.phi1(phi1), 
 		.phi2(phi2),
 		.clear(reset),
 		.test(test),
@@ -236,7 +284,8 @@ begin
 		.addressBus(addressBus), 
 		.dataBus(dataBus), 
 		.memoryRead(r), 
-		.memoryWrite(w));
+		.memoryWrite(w)
+	);
 
 
   always 

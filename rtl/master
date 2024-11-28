@@ -64,3 +64,7 @@ FIFO.v
 TXRXL.v
 CMU.v
 WBBI.v
+L1Cache.v
+L2Cache.v
+memoryFile.v
+CacheMemoryController.v
