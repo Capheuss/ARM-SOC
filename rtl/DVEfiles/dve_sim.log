@@ -1,0 +1,231 @@
+18:47:02    16 -->                                                             [tcl] ucliGUI::connect -toolargs -ucligui -toolexe ./simv -pid 2038656 -toolin /tmp/vcs_20241122004659_2038653_crodolph..stdin -toolout /tmp/vcs_20241122004659_2038653_crodolph..stdout  
+18:47:02    17 -->                                                                 [tcl] set ucliGUI::state
+18:47:03    18 -->                                                                     [tcl] set ucliGUI::state
+18:47:03    19 -->                                                                         [tcl] ucliCore::getToolPID
+18:47:03    20 -->                                                                             [tcl] synopsys::env hasTB
+18:47:03    21 -->                                                                                 [tcl] trigger_hier_stack_context_switch 0
+18:47:03    22 -->                                                                                     [tcl] synUtils::setDVEInitPhase 1
+18:47:03    23 -->                                                                                         [tcl] gui_get_env SIMSETUP::SIMVPD
+18:47:03    24 -->                                                                                             [tcl] synopsys::dump -type VPD -file /home/ecelrc/students/crodolph/vlsi1/vlsi_lab3/PartB/rtl/inter.vpd -locking
+18:47:03    25 --> ...  [tcl] synopsys::dump -autoflush on -fid VPD0
+18:47:03    26 --> ...      [tcl] set ::dve_fid VPD0
+18:47:03    27 --> ...          [tcl] synUtils::setDVEInitPhase 0
+18:47:03    28 --> ...              [tcl] ucliCore::getToolPID
+18:47:03    29 --> ...                  [tcl] synUtils::sendTool -active _icl_setToolSocket /tmp/smlnpGJPRKM
+18:47:03    30 --> ...                      [tcl] synUtils::sendTool -active {_icl_start_rpc -version "T-2022.06_Full64" -sync_file /tmp/vcs_dve_rpc.crodolph.2038656}
+18:47:03    31 --> ...                          [tcl] synUtils::sendTool -active {_icl_createSharedMemory /tmp/vcs_dve_general.crodolph.2038656}
+18:47:03    32 --> ...                              [tcl] dveMisc::vbusExpand TOP
+18:47:04    33 --> ...                                  [tcl] config endofsim noexit
+18:47:04    34 --> ...                                      [tcl] config onfail enable all
+18:47:04    35 --> ...                                          [tcl] config syscaddplainmembers
+18:47:04    36 --> ...                                              [tcl] config syscaddsourcenames
+18:47:04    37 --> ...                                                  [tcl] config syscaddstructtypes
+18:47:04    38 --> ...                                                      [tcl] synopsys::listing -disable
+18:47:42    39 --> ...                                                          [tcl] dveMisc::vbusExpand TOP.WBBI
+18:47:46    40 --> ...                                                              [tcl] synopsys::dump -add {TOP.WBBI} -scope "." -depth 1 -fid VPD0
+18:48:01    41 --> ...                                                                  [tcl] dveMisc::vbusExpand TOP.CMU
+18:48:04    42 --> ...                                                                      [tcl] synopsys::dump -add {TOP.CMU} -scope "." -depth 1 -fid VPD0
+18:48:06    43 --> ...                                                                          [tcl] dveMisc::vbusExpand TOP.SSP
+18:48:07    44 --> ...                                                                              [tcl] synopsys::dump -add {TOP.SSP} -scope "." -depth 1 -fid VPD0
+18:48:08    45 --> ...                                                                                  [tcl] dveMisc::vbusExpand TOP.ARM
+18:48:15    46 --> ...                                                                                      [tcl] synopsys::dump -add {TOP} -scope "." -depth 1 -fid VPD0
+18:49:52    47 --> ...                                                                                          [tcl] synopsys::run -relative 14000.000000s
+18:49:52    48 --> ...                                                                                              [tcl] set ucliGUI::state
+18:49:52    49 --> ...                                                                                                  [tcl] gui_update_simulator_buttons
+18:49:52    50 --> ...  [tcl] set ucliGUI::state
+18:49:52    51 --> ...      [tcl] set ucliGUI::state
+18:49:52    52 --> ...          [tcl] set ucliGUI::state
+18:49:52    53 --> ...              [tcl] catch {senv activeDomain} dveMisc::result 
+18:49:52    54 --> ...                  [tcl] set dveMisc::result
+18:49:52    55 --> ...                      [tcl] gui_update_simulator_buttons
+18:49:52    56 --> ...                          [tcl] synopsys::run -relative 14000.000000s
+18:49:52    57 --> ...                              [tcl] set ucliGUI::state
+18:49:52    58 --> ...                                  [tcl] gui_update_simulator_buttons
+18:49:52    59 --> ...                                      [tcl] set ucliGUI::state
+18:49:52    60 --> ...                                          [tcl] set ucliGUI::state
+18:49:52    61 --> ...                                              [tcl] set ucliGUI::state
+18:49:52    62 --> ...                                                  [tcl] set ucliGUI::state
+18:49:52    63 --> ...                                                      [tcl] catch {senv activeDomain} dveMisc::result 
+18:49:52    64 --> ...                                                          [tcl] set dveMisc::result
+18:49:52    65 --> ...                                                              [tcl] gui_update_simulator_buttons
+18:49:53    66 --> ...                                                                  [tcl] synopsys::run -relative 14000.000000s
+18:49:53    67 --> ...                                                                      [tcl] set ucliGUI::state
+18:49:53    68 --> ...                                                                          [tcl] gui_update_simulator_buttons
+18:49:53    69 --> ...                                                                              [tcl] set ucliGUI::state
+18:49:53    70 --> ...                                                                                  [tcl] set ucliGUI::state
+18:49:53    71 --> ...                                                                                      [tcl] set ucliGUI::state
+18:49:53    72 --> ...                                                                                          [tcl] set ucliGUI::state
+18:49:53    73 --> ...                                                                                              [tcl] catch {senv activeDomain} dveMisc::result 
+18:49:53    74 --> ...                                                                                                  [tcl] set dveMisc::result
+18:49:53    75 --> ...  [tcl] gui_update_simulator_buttons
+18:49:54    76 --> ...      [tcl] synopsys::run -relative 14000.000000s
+18:49:54    77 --> ...          [tcl] set ucliGUI::state
+18:49:54    78 --> ...              [tcl] gui_update_simulator_buttons
+18:49:54    79 --> ...                  [tcl] set ucliGUI::state
+18:49:54    80 --> ...                      [tcl] set ucliGUI::state
+18:49:54    81 --> ...                          [tcl] set ucliGUI::state
+18:49:54    82 --> ...                              [tcl] set ucliGUI::state
+18:49:54    83 --> ...                                  [tcl] catch {senv activeDomain} dveMisc::result 
+18:49:54    84 --> ...                                      [tcl] set dveMisc::result
+18:49:54    85 --> ...                                          [tcl] gui_update_simulator_buttons
+18:49:55    86 --> ...                                              [tcl] synopsys::run -relative 14000.000000s
+18:49:55    87 --> ...                                                  [tcl] set ucliGUI::state
+18:49:55    88 --> ...                                                      [tcl] gui_update_simulator_buttons
+18:49:55    89 --> ...                                                          [tcl] set ucliGUI::state
+18:49:55    90 --> ...                                                              [tcl] set ucliGUI::state
+18:49:55    91 --> ...                                                                  [tcl] set ucliGUI::state
+18:49:55    92 --> ...                                                                      [tcl] set ucliGUI::state
+18:49:55    93 --> ...                                                                          [tcl] catch {senv activeDomain} dveMisc::result 
+18:49:55    94 --> ...                                                                              [tcl] set dveMisc::result
+18:49:55    95 --> ...                                                                                  [tcl] gui_update_simulator_buttons
+18:49:56    96 --> ...                                                                                      [tcl] synopsys::run -relative 14000.000000s
+18:49:56    97 --> ...                                                                                          [tcl] set ucliGUI::state
+18:49:56    98 --> ...                                                                                              [tcl] gui_update_simulator_buttons
+18:49:56    99 --> ...                                                                                                  [tcl] set ucliGUI::state
+18:49:56    100 --> ...  [tcl] set ucliGUI::state
+18:49:56    101 --> ...      [tcl] set ucliGUI::state
+18:49:56    102 --> ...          [tcl] set ucliGUI::state
+18:49:56    103 --> ...              [tcl] catch {senv activeDomain} dveMisc::result 
+18:49:56    104 --> ...                  [tcl] set dveMisc::result
+18:49:56    105 --> ...                      [tcl] gui_update_simulator_buttons
+18:49:57    106 --> ...                          [tcl] synopsys::run -relative 14000.000000s
+18:49:57    107 --> ...                              [tcl] set ucliGUI::state
+18:49:57    108 --> ...                                  [tcl] gui_update_simulator_buttons
+18:49:57    109 --> ...                                      [tcl] set ucliGUI::state
+18:49:57    110 --> ...                                          [tcl] set ucliGUI::state
+18:49:57    111 --> ...                                              [tcl] set ucliGUI::state
+18:49:57    112 --> ...                                                  [tcl] set ucliGUI::state
+18:49:57    113 --> ...                                                      [tcl] catch {senv activeDomain} dveMisc::result 
+18:49:57    114 --> ...                                                          [tcl] set dveMisc::result
+18:49:57    115 --> ...                                                              [tcl] gui_update_simulator_buttons
+18:49:58    116 --> ...                                                                  [tcl] synopsys::run -relative 14000.000000s
+18:49:58    117 --> ...                                                                      [tcl] set ucliGUI::state
+18:49:58    118 --> ...                                                                          [tcl] gui_update_simulator_buttons
+18:49:58    119 --> ...                                                                              [tcl] set ucliGUI::state
+18:49:58    120 --> ...                                                                                  [tcl] set ucliGUI::state
+18:49:58    121 --> ...                                                                                      [tcl] set ucliGUI::state
+18:49:58    122 --> ...                                                                                          [tcl] set ucliGUI::state
+18:49:58    123 --> ...                                                                                              [tcl] catch {senv activeDomain} dveMisc::result 
+18:49:58    124 --> ...                                                                                                  [tcl] set dveMisc::result
+18:49:58    125 --> ...  [tcl] gui_update_simulator_buttons
+18:49:59    126 --> ...      [tcl] synopsys::run -relative 14000.000000s
+18:49:59    127 --> ...          [tcl] set ucliGUI::state
+18:49:59    128 --> ...              [tcl] gui_update_simulator_buttons
+18:49:59    129 --> ...                  [tcl] set ucliGUI::state
+18:49:59    130 --> ...                      [tcl] set ucliGUI::state
+18:49:59    131 --> ...                          [tcl] set ucliGUI::state
+18:49:59    132 --> ...                              [tcl] set ucliGUI::state
+18:49:59    133 --> ...                                  [tcl] catch {senv activeDomain} dveMisc::result 
+18:49:59    134 --> ...                                      [tcl] set dveMisc::result
+18:49:59    135 --> ...                                          [tcl] gui_update_simulator_buttons
+18:50:00    136 --> ...                                              [tcl] synopsys::run -relative 14000.000000s
+18:50:00    137 --> ...                                                  [tcl] set ucliGUI::state
+18:50:00    138 --> ...                                                      [tcl] gui_update_simulator_buttons
+18:50:00    139 --> ...                                                          [tcl] set ucliGUI::state
+18:50:00    140 --> ...                                                              [tcl] set ucliGUI::state
+18:50:00    141 --> ...                                                                  [tcl] set ucliGUI::state
+18:50:00    142 --> ...                                                                      [tcl] set ucliGUI::state
+18:50:00    143 --> ...                                                                          [tcl] catch {senv activeDomain} dveMisc::result 
+18:50:00    144 --> ...                                                                              [tcl] set dveMisc::result
+18:50:00    145 --> ...                                                                                  [tcl] gui_update_simulator_buttons
+18:50:01    146 --> ...                                                                                      [tcl] synopsys::run -relative 14000.000000s
+18:50:01    147 --> ...                                                                                          [tcl] set ucliGUI::state
+18:50:01    148 --> ...                                                                                              [tcl] gui_update_simulator_buttons
+18:50:01    149 --> ...                                                                                                  [tcl] set ucliGUI::state
+18:50:01    150 --> ...  [tcl] set ucliGUI::state
+18:50:01    151 --> ...      [tcl] set ucliGUI::state
+18:50:01    152 --> ...          [tcl] set ucliGUI::state
+18:50:01    153 --> ...              [tcl] catch {senv activeDomain} dveMisc::result 
+18:50:01    154 --> ...                  [tcl] set dveMisc::result
+18:50:01    155 --> ...                      [tcl] gui_update_simulator_buttons
+18:50:02    156 --> ...                          [tcl] synopsys::run -relative 14000.000000s
+18:50:02    157 --> ...                              [tcl] set ucliGUI::state
+18:50:02    158 --> ...                                  [tcl] gui_update_simulator_buttons
+18:50:02    159 --> ...                                      [tcl] set ucliGUI::state
+18:50:02    160 --> ...                                          [tcl] set ucliGUI::state
+18:50:02    161 --> ...                                              [tcl] set ucliGUI::state
+18:50:02    162 --> ...                                                  [tcl] set ucliGUI::state
+18:50:02    163 --> ...                                                      [tcl] catch {senv activeDomain} dveMisc::result 
+18:50:02    164 --> ...                                                          [tcl] set dveMisc::result
+18:50:02    165 --> ...                                                              [tcl] gui_update_simulator_buttons
+18:50:03    166 --> ...                                                                  [tcl] synopsys::run -relative 14000.000000s
+18:50:03    167 --> ...                                                                      [tcl] set ucliGUI::state
+18:50:03    168 --> ...                                                                          [tcl] gui_update_simulator_buttons
+18:50:03    169 --> ...                                                                              [tcl] set ucliGUI::state
+18:50:03    170 --> ...                                                                                  [tcl] set ucliGUI::state
+18:50:03    171 --> ...                                                                                      [tcl] set ucliGUI::state
+18:50:03    172 --> ...                                                                                          [tcl] set ucliGUI::state
+18:50:03    173 --> ...                                                                                              [tcl] catch {senv activeDomain} dveMisc::result 
+18:50:03    174 --> ...                                                                                                  [tcl] set dveMisc::result
+18:50:03    175 --> ...  [tcl] gui_update_simulator_buttons
+18:50:03    176 --> ...      [tcl] synopsys::run -relative 14000.000000s
+18:50:03    177 --> ...          [tcl] set ucliGUI::state
+18:50:03    178 --> ...              [tcl] gui_update_simulator_buttons
+18:50:03    179 --> ...                  [tcl] set ucliGUI::state
+18:50:03    180 --> ...                      [tcl] set ucliGUI::state
+18:50:03    181 --> ...                          [tcl] set ucliGUI::state
+18:50:03    182 --> ...                              [tcl] set ucliGUI::state
+18:50:03    183 --> ...                                  [tcl] catch {senv activeDomain} dveMisc::result 
+18:50:03    184 --> ...                                      [tcl] set dveMisc::result
+18:50:03    185 --> ...                                          [tcl] gui_update_simulator_buttons
+18:50:03    186 --> ...                                              [tcl] synopsys::run -relative 14000.000000s
+18:50:03    187 --> ...                                                  [tcl] set ucliGUI::state
+18:50:03    188 --> ...                                                      [tcl] gui_update_simulator_buttons
+18:50:03    189 --> ...                                                          [tcl] set ucliGUI::state
+18:50:03    190 --> ...                                                              [tcl] set ucliGUI::state
+18:50:03    191 --> ...                                                                  [tcl] set ucliGUI::state
+18:50:03    192 --> ...                                                                      [tcl] set ucliGUI::state
+18:50:03    193 --> ...                                                                          [tcl] catch {senv activeDomain} dveMisc::result 
+18:50:03    194 --> ...                                                                              [tcl] set dveMisc::result
+18:50:03    195 --> ...                                                                                  [tcl] gui_update_simulator_buttons
+18:50:04    196 --> ...                                                                                      [tcl] synopsys::run -relative 14000.000000s
+18:50:04    197 --> ...                                                                                          [tcl] set ucliGUI::state
+18:50:04    198 --> ...                                                                                              [tcl] gui_update_simulator_buttons
+18:50:04    199 --> ...                                                                                                  [tcl] set ucliGUI::state
+18:50:04    200 --> ...  [tcl] set ucliGUI::state
+18:50:04    201 --> ...      [tcl] set ucliGUI::state
+18:50:04    202 --> ...          [tcl] set ucliGUI::state
+18:50:04    203 --> ...              [tcl] catch {senv activeDomain} dveMisc::result 
+18:50:04    204 --> ...                  [tcl] set dveMisc::result
+18:50:04    205 --> ...                      [tcl] gui_update_simulator_buttons
+18:50:04    206 --> ...                          [tcl] synopsys::run -relative 14000.000000s
+18:50:04    207 --> ...                              [tcl] set ucliGUI::state
+18:50:04    208 --> ...                                  [tcl] gui_update_simulator_buttons
+18:50:04    209 --> ...                                      [tcl] set ucliGUI::state
+18:50:04    210 --> ...                                          [tcl] set ucliGUI::state
+18:50:04    211 --> ...                                              [tcl] set ucliGUI::state
+18:50:04    212 --> ...                                                  [tcl] set ucliGUI::state
+18:50:04    213 --> ...                                                      [tcl] catch {senv activeDomain} dveMisc::result 
+18:50:04    214 --> ...                                                          [tcl] set dveMisc::result
+18:50:04    215 --> ...                                                              [tcl] gui_update_simulator_buttons
+18:50:05    216 --> ...                                                                  [tcl] synopsys::run -relative 14000.000000s
+18:50:05    217 --> ...                                                                      [tcl] set ucliGUI::state
+18:50:05    218 --> ...                                                                          [tcl] gui_update_simulator_buttons
+18:50:05    219 --> ...                                                                              [tcl] set ucliGUI::state
+18:50:05    220 --> ...                                                                                  [tcl] set ucliGUI::state
+18:50:05    221 --> ...                                                                                      [tcl] set ucliGUI::state
+18:50:05    222 --> ...                                                                                          [tcl] set ucliGUI::state
+18:50:05    223 --> ...                                                                                              [tcl] catch {senv activeDomain} dveMisc::result 
+18:50:05    224 --> ...                                                                                                  [tcl] set dveMisc::result
+18:50:05    225 --> ...  [tcl] gui_update_simulator_buttons
+18:50:05    226 --> ...      [tcl] synopsys::run -relative 14000.000000s
+18:50:05    227 --> ...          [tcl] set ucliGUI::state
+18:50:05    228 --> ...              [tcl] gui_update_simulator_buttons
+18:50:05    229 --> ...                  [tcl] set ucliGUI::state
+18:50:05    230 --> ...                      [tcl] set ucliGUI::state
+18:50:05    231 --> ...                          [tcl] set ucliGUI::state
+18:50:05    232 --> ...                              [tcl] set ucliGUI::state
+18:50:05    233 --> ...                                  [tcl] catch {senv activeDomain} dveMisc::result 
+18:50:05    234 --> ...                                      [tcl] set dveMisc::result
+18:50:05    235 --> ...                                          [tcl] gui_update_simulator_buttons
+19:02:14    236 --> ...                                              [tcl] if [catch {gui_sim_terminate}] {gui_sim_terminate -kill}
+19:02:14    237 --> ...                                                  [tcl] synopsys::finish
+19:02:14    238 --> ...                                                      [tcl] set ucliGUI::state
+19:02:14    239 --> ...                                                          [tcl] gui_update_simulator_buttons
+19:02:14    240 --> ...                                                              [tcl] set ucliGUI::state
+19:02:14    241 --> ...                                                                  [tcl] catch {senv activeDomain} dveMisc::result 
+19:02:14    242 --> ...                                                                      [tcl] set dveMisc::result
+19:02:14    243 --> ...                                                                          [tcl] gui_update_simulator_buttons
+19:02:14    244 --> ...                                                                              [tcl] catch {senv activeDomain} dveMisc::result 
+19:02:14    245 --> ...                                                                                  [tcl] set dveMisc::result
+19:02:14    246 --> ...                                                                                      [tcl] ucli_exit

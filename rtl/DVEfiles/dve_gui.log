@@ -1,0 +1,403 @@
+Chronologic VCS simulator copyright 1991-2022
+Contains Synopsys proprietary information.
+Compiler version T-2022.06_Full64; Runtime version T-2022.06_Full64;  Nov 21 18:46 2024
+VCD+ Writer T-2022.06_Full64 Copyright (c) 1991-2022 by Synopsys Inc.
+The file '/home/ecelrc/students/crodolph/vlsi1/vlsi_lab3/PartB/rtl/inter.vpd' was opened successfully.
+  0: xxxxxxxx
+  1: xxxxxxxx
+  2: xxxxxxxx
+  3: xxxxxxxx
+  4: xxxxxxxx
+  5: xxxxxxxx
+  6: xxxxxxxx
+  7: xxxxxxxx
+  8: xxxxxxxx
+  9: xxxxxxxx
+ 10: xxxxxxxx
+ 11: xxxxxxxx
+ 12: xxxxxxxx
+ 13: xxxxxxxx
+ 14: xxxxxxxx
+ 15: xxxxxxxx
+ 16: xxxxxxxx
+ 17: xxxxxxxx
+ 18: xxxxxxxx
+ 19: xxxxxxxx
+ 20: xxxxxxxx
+ 21: xxxxxxxx
+ 22: xxxxxxxx
+ 23: xxxxxxxx
+ 24: xxxxxxxx
+ 25: xxxxxxxx
+ 26: xxxxxxxx
+ 27: xxxxxxxx
+ 28: xxxxxxxx
+ 29: xxxxxxxx
+ 30: xxxxxxxx
+ 31: xxxxxxxx
+ 32: xxxxxxxx
+ 33: xxxxxxxx
+ 34: xxxxxxxx
+ 35: xxxxxxxx
+ 36: xxxxxxxx
+ 37: xxxxxxxx
+ 38: xxxxxxxx
+ 39: xxxxxxxx
+ 40: xxxxxxxx
+ 41: xxxxxxxx
+ 42: xxxxxxxx
+ 43: xxxxxxxx
+ 44: xxxxxxxx
+ 45: xxxxxxxx
+ 46: xxxxxxxx
+ 47: xxxxxxxx
+ 48: xxxxxxxx
+ 49: xxxxxxxx
+ 50: xxxxxxxx
+ 51: xxxxxxxx
+ 52: xxxxxxxx
+ 53: xxxxxxxx
+ 54: xxxxxxxx
+ 55: xxxxxxxx
+ 56: xxxxxxxx
+ 57: xxxxxxxx
+ 58: xxxxxxxx
+ 59: xxxxxxxx
+ 60: xxxxxxxx
+ 61: xxxxxxxx
+ 62: xxxxxxxx
+ 63: xxxxxxxx
+14000 s
+cycle:           0 aBus: 0000000  dBus:zzzzzzzz 
+cycle:           1 aBus: 0000000  dBus:e3a0207a 
+cycle:           2 aBus: 0000000  dBus:e3a0207a 
+cycle:           3 aBus: 0000000  dBus:e3a0207a 
+cycle:           4 aBus: 0000004  dBus:e3a00000 
+cycle:           5 aBus: 0000008  dBus:e3a06010 
+cycle:           6 aBus: 000000c  dBus:e3a07001 
+cycle:           7 aBus: 0000010  dBus:e0808617 
+cycle:           8 aBus: 0000014  dBus:e0879008 
+cycle:           9 aBus: 0000018  dBus:e3a00000 
+cycle:          10 aBus: 000001c  dBus:zzzzzzzz 
+cycle:          11 aBus: 000001c  dBus:e4882000 
+cycle:          12 aBus: 0000020  dBus:e3a03028 
+cycle:          13 aBus: 0000024  dBus:e4883000 
+cycle:          14 aBus: 0010000  dBus:0000007a 
+cycle:          15 aBus: 0000028  dBus:e3a040ff 
+cycle:          16 aBus: 000002c  dBus:e3a050b7 
+cycle:          17 aBus: 0010000  dBus:00000028 
+28000 s
+cycle:          18 aBus: 0000030  dBus:e4884000 
+cycle:          19 aBus: 0000034  dBus:e4885000 
+cycle:          20 aBus: 0000038  dBus:e4882000 
+cycle:          21 aBus: 0010000  dBus:000000ff 
+cycle:          22 aBus: 000003c  dBus:e4883000 
+cycle:          23 aBus: 0010000  dBus:000000b7 
+cycle:          24 aBus: 0000040  dBus:e4884000 
+cycle:          25 aBus: 0010000  dBus:0000007a 
+cycle:          26 aBus: 0000044  dBus:e4884000 
+cycle:          27 aBus: 0010000  dBus:00000028 
+cycle:          28 aBus: 0000048  dBus:e4884000 
+cycle:          29 aBus: 0010000  dBus:000000ff 
+cycle:          30 aBus: 000004c  dBus:e4884000 
+cycle:          31 aBus: 0010000  dBus:000000ff 
+cycle:          32 aBus: 0000050  dBus:e3a07000 
+cycle:          33 aBus: 0010000  dBus:000000ff 
+42000 s
+cycle:          34 aBus: 0000054  dBus:e3a07000 
+cycle:          35 aBus: 0010000  dBus:000000ff 
+cycle:          36 aBus: 0000058  dBus:e3a07000 
+cycle:          37 aBus: 000005c  dBus:e3a07000 
+cycle:          38 aBus: 0000060  dBus:e4990000 
+cycle:          39 aBus: 0000064  dBus:e3a07000 
+cycle:          40 aBus: 0000068  dBus:e3a07000 
+cycle:          41 aBus: 0010001  dBus:0000007a 
+cycle:          42 aBus: 000006c  dBus:e3a07000 
+cycle:          43 aBus: 000006c  dBus:e3a07000 
+cycle:          44 aBus: 0000070  dBus:e3a07000 
+cycle:          45 aBus: 0000074  dBus:e4991000 
+cycle:          46 aBus: 0000078  dBus:e3a07000 
+cycle:          47 aBus: 000007c  dBus:e3a07000 
+cycle:          48 aBus: 0010001  dBus:00000028 
+56000 s
+cycle:          49 aBus: 0000080  dBus:e3a07000 
+cycle:          50 aBus: 0000080  dBus:e3a07000 
+cycle:          51 aBus: 0000084  dBus:e3a07000 
+cycle:          52 aBus: 0000088  dBus:e3a07000 
+cycle:          53 aBus: 000008c  dBus:e3a07000 
+cycle:          54 aBus: 0000090  dBus:e4992000 
+cycle:          55 aBus: 0000094  dBus:e3a07000 
+cycle:          56 aBus: 0000098  dBus:e3a07000 
+cycle:          57 aBus: 0010001  dBus:000000ff 
+cycle:          58 aBus: 000009c  dBus:e3a07000 
+cycle:          59 aBus: 000009c  dBus:e3a07000 
+cycle:          60 aBus: 00000a0  dBus:e3a07000 
+cycle:          61 aBus: 00000a4  dBus:e3a07000 
+cycle:          62 aBus: 00000a8  dBus:e3a07000 
+cycle:          63 aBus: 00000ac  dBus:e3a07000 
+cycle:          64 aBus: 00000b0  dBus:e3a07000 
+cycle:          65 aBus: 00000b4  dBus:e3a07000 
+cycle:          66 aBus: 00000b8  dBus:e3a07000 
+70000 s
+cycle:          67 aBus: 00000bc  dBus:e3a07000 
+cycle:          68 aBus: 00000c0  dBus:e4993000 
+cycle:          69 aBus: 00000c4  dBus:e3a07000 
+cycle:          70 aBus: 00000c8  dBus:e3a07000 
+cycle:          71 aBus: 0010001  dBus:000000b7 
+cycle:          72 aBus: 00000cc  dBus:e3a07000 
+cycle:          73 aBus: 00000cc  dBus:e3a07000 
+cycle:          74 aBus: 00000d0  dBus:e3a07000 
+cycle:          75 aBus: 00000d4  dBus:e3a07000 
+cycle:          76 aBus: 00000d8  dBus:e3a07000 
+cycle:          77 aBus: 00000dc  dBus:e3a07000 
+cycle:          78 aBus: 00000e0  dBus:e3a07000 
+cycle:          79 aBus: 00000e4  dBus:e3a07000 
+cycle:          80 aBus: 00000e8  dBus:e3a07000 
+cycle:          81 aBus: 00000ec  dBus:e4994000 
+cycle:          82 aBus: 00000f0  dBus:e3a07000 
+cycle:          83 aBus: 00000f4  dBus:e3a07000 
+84000 s
+cycle:          84 aBus: 0010001  dBus:000000ff 
+cycle:          85 aBus: 00000f8  dBus:e3a07000 
+cycle:          86 aBus: 00000f8  dBus:e3a07000 
+cycle:          87 aBus: 00000fc  dBus:e3a07000 
+cycle:          88 aBus: 0000100  dBus:e3a07000 
+cycle:          89 aBus: 0000104  dBus:e3a07000 
+cycle:          90 aBus: 0000108  dBus:e4995000 
+cycle:          91 aBus: 000010c  dBus:e3a07000 
+cycle:          92 aBus: 0000110  dBus:e3a07000 
+cycle:          93 aBus: 0010001  dBus:000000ff 
+cycle:          94 aBus: 0000114  dBus:e3a07000 
+cycle:          95 aBus: 0000114  dBus:e3a07000 
+cycle:          96 aBus: 0000118  dBus:e3a07000 
+cycle:          97 aBus: 000011c  dBus:e3a07000 
+cycle:          98 aBus: 0000120  dBus:e3a07000 
+cycle:          99 aBus: 0000124  dBus:e4996000 
+cycle:         100 aBus: 0000128  dBus:e3a07000 
+cycle:         101 aBus: 000012c  dBus:e3a07000 
+98000 s
+cycle:         102 aBus: 0010001  dBus:000000ff 
+cycle:         103 aBus: 0000130  dBus:e3a07000 
+cycle:         104 aBus: 0000130  dBus:e3a07000 
+cycle:         105 aBus: 0000134  dBus:eafffffe 
+cycle:         106 aBus: 0000138  dBus:xxxxxxxx 
+cycle:         107 aBus: 000013c  dBus:xxxxxxxx 
+cycle:         108 aBus: 0000134  dBus:eafffffe 
+cycle:         109 aBus: 0000138  dBus:xxxxxxxx 
+cycle:         110 aBus: 000013c  dBus:xxxxxxxx 
+cycle:         111 aBus: 0000134  dBus:eafffffe 
+cycle:         112 aBus: 0000138  dBus:xxxxxxxx 
+cycle:         113 aBus: 000013c  dBus:xxxxxxxx 
+cycle:         114 aBus: 0000134  dBus:eafffffe 
+cycle:         115 aBus: 0000138  dBus:xxxxxxxx 
+cycle:         116 aBus: 000013c  dBus:xxxxxxxx 
+cycle:         117 aBus: 0000134  dBus:eafffffe 
+cycle:         118 aBus: 0000138  dBus:xxxxxxxx 
+112000 s
+cycle:         119 aBus: 000013c  dBus:xxxxxxxx 
+cycle:         120 aBus: 0000134  dBus:eafffffe 
+cycle:         121 aBus: 0000138  dBus:xxxxxxxx 
+cycle:         122 aBus: 000013c  dBus:xxxxxxxx 
+cycle:         123 aBus: 0000134  dBus:eafffffe 
+cycle:         124 aBus: 0000138  dBus:xxxxxxxx 
+cycle:         125 aBus: 000013c  dBus:xxxxxxxx 
+cycle:         126 aBus: 0000134  dBus:eafffffe 
+cycle:         127 aBus: 0000138  dBus:xxxxxxxx 
+cycle:         128 aBus: 000013c  dBus:xxxxxxxx 
+cycle:         129 aBus: 0000134  dBus:eafffffe 
+cycle:         130 aBus: 0000138  dBus:xxxxxxxx 
+cycle:         131 aBus: 000013c  dBus:xxxxxxxx 
+cycle:         132 aBus: 0000134  dBus:eafffffe 
+cycle:         133 aBus: 0000138  dBus:xxxxxxxx 
+cycle:         134 aBus: 000013c  dBus:xxxxxxxx 
+cycle:         135 aBus: 0000134  dBus:eafffffe 
+cycle:         136 aBus: 0000138  dBus:xxxxxxxx 
+126000 s
+cycle:         137 aBus: 000013c  dBus:xxxxxxxx 
+cycle:         138 aBus: 0000134  dBus:eafffffe 
+cycle:         139 aBus: 0000138  dBus:xxxxxxxx 
+cycle:         140 aBus: 000013c  dBus:xxxxxxxx 
+cycle:         141 aBus: 0000134  dBus:eafffffe 
+cycle:         142 aBus: 0000138  dBus:xxxxxxxx 
+cycle:         143 aBus: 000013c  dBus:xxxxxxxx 
+cycle:         144 aBus: 0000134  dBus:eafffffe 
+cycle:         145 aBus: 0000138  dBus:xxxxxxxx 
+cycle:         146 aBus: 000013c  dBus:xxxxxxxx 
+cycle:         147 aBus: 0000134  dBus:eafffffe 
+cycle:         148 aBus: 0000138  dBus:xxxxxxxx 
+cycle:         149 aBus: 000013c  dBus:xxxxxxxx 
+cycle:         150 aBus: 0000134  dBus:eafffffe 
+cycle:         151 aBus: 0000138  dBus:xxxxxxxx 
+cycle:         152 aBus: 000013c  dBus:xxxxxxxx 
+cycle:         153 aBus: 0000134  dBus:eafffffe 
+140000 s
+cycle:         154 aBus: 0000138  dBus:xxxxxxxx 
+cycle:         155 aBus: 000013c  dBus:xxxxxxxx 
+cycle:         156 aBus: 0000134  dBus:eafffffe 
+cycle:         157 aBus: 0000138  dBus:xxxxxxxx 
+cycle:         158 aBus: 000013c  dBus:xxxxxxxx 
+cycle:         159 aBus: 0000134  dBus:eafffffe 
+cycle:         160 aBus: 0000138  dBus:xxxxxxxx 
+cycle:         161 aBus: 000013c  dBus:xxxxxxxx 
+cycle:         162 aBus: 0000134  dBus:eafffffe 
+cycle:         163 aBus: 0000138  dBus:xxxxxxxx 
+cycle:         164 aBus: 000013c  dBus:xxxxxxxx 
+cycle:         165 aBus: 0000134  dBus:eafffffe 
+cycle:         166 aBus: 0000138  dBus:xxxxxxxx 
+cycle:         167 aBus: 000013c  dBus:xxxxxxxx 
+cycle:         168 aBus: 0000134  dBus:eafffffe 
+cycle:         169 aBus: 0000138  dBus:xxxxxxxx 
+cycle:         170 aBus: 000013c  dBus:xxxxxxxx 
+cycle:         171 aBus: 0000134  dBus:eafffffe 
+154000 s
+cycle:         172 aBus: 0000138  dBus:xxxxxxxx 
+cycle:         173 aBus: 000013c  dBus:xxxxxxxx 
+cycle:         174 aBus: 0000134  dBus:eafffffe 
+cycle:         175 aBus: 0000138  dBus:xxxxxxxx 
+cycle:         176 aBus: 000013c  dBus:xxxxxxxx 
+cycle:         177 aBus: 0000134  dBus:eafffffe 
+cycle:         178 aBus: 0000138  dBus:xxxxxxxx 
+cycle:         179 aBus: 000013c  dBus:xxxxxxxx 
+cycle:         180 aBus: 0000134  dBus:eafffffe 
+cycle:         181 aBus: 0000138  dBus:xxxxxxxx 
+cycle:         182 aBus: 000013c  dBus:xxxxxxxx 
+cycle:         183 aBus: 0000134  dBus:eafffffe 
+cycle:         184 aBus: 0000138  dBus:xxxxxxxx 
+cycle:         185 aBus: 000013c  dBus:xxxxxxxx 
+cycle:         186 aBus: 0000134  dBus:eafffffe 
+cycle:         187 aBus: 0000138  dBus:xxxxxxxx 
+cycle:         188 aBus: 000013c  dBus:xxxxxxxx 
+168000 s
+cycle:         189 aBus: 0000134  dBus:eafffffe 
+cycle:         190 aBus: 0000138  dBus:xxxxxxxx 
+cycle:         191 aBus: 000013c  dBus:xxxxxxxx 
+cycle:         192 aBus: 0000134  dBus:eafffffe 
+cycle:         193 aBus: 0000138  dBus:xxxxxxxx 
+cycle:         194 aBus: 000013c  dBus:xxxxxxxx 
+cycle:         195 aBus: 0000134  dBus:eafffffe 
+cycle:         196 aBus: 0000138  dBus:xxxxxxxx 
+cycle:         197 aBus: 000013c  dBus:xxxxxxxx 
+cycle:         198 aBus: 0000134  dBus:eafffffe 
+cycle:         199 aBus: 0000138  dBus:xxxxxxxx 
+cycle:         200 aBus: 000013c  dBus:xxxxxxxx 
+cycle:         201 aBus: 0000134  dBus:eafffffe 
+cycle:         202 aBus: 0000138  dBus:xxxxxxxx 
+cycle:         203 aBus: 000013c  dBus:xxxxxxxx 
+cycle:         204 aBus: 0000134  dBus:eafffffe 
+cycle:         205 aBus: 0000138  dBus:xxxxxxxx 
+cycle:         206 aBus: 000013c  dBus:xxxxxxxx 
+182000 s
+cycle:         207 aBus: 0000134  dBus:eafffffe 
+cycle:         208 aBus: 0000138  dBus:xxxxxxxx 
+cycle:         209 aBus: 000013c  dBus:xxxxxxxx 
+cycle:         210 aBus: 0000134  dBus:eafffffe 
+cycle:         211 aBus: 0000138  dBus:xxxxxxxx 
+cycle:         212 aBus: 000013c  dBus:xxxxxxxx 
+cycle:         213 aBus: 0000134  dBus:eafffffe 
+cycle:         214 aBus: 0000138  dBus:xxxxxxxx 
+cycle:         215 aBus: 000013c  dBus:xxxxxxxx 
+cycle:         216 aBus: 0000134  dBus:eafffffe 
+cycle:         217 aBus: 0000138  dBus:xxxxxxxx 
+cycle:         218 aBus: 000013c  dBus:xxxxxxxx 
+cycle:         219 aBus: 0000134  dBus:eafffffe 
+cycle:         220 aBus: 0000138  dBus:xxxxxxxx 
+cycle:         221 aBus: 000013c  dBus:xxxxxxxx 
+cycle:         222 aBus: 0000134  dBus:eafffffe 
+cycle:         223 aBus: 0000138  dBus:xxxxxxxx 
+196000 s
+cycle:         224 aBus: 000013c  dBus:xxxxxxxx 
+cycle:         225 aBus: 0000134  dBus:eafffffe 
+cycle:         226 aBus: 0000138  dBus:xxxxxxxx 
+cycle:         227 aBus: 000013c  dBus:xxxxxxxx 
+cycle:         228 aBus: 0000134  dBus:eafffffe 
+cycle:         229 aBus: 0000138  dBus:xxxxxxxx 
+cycle:         230 aBus: 000013c  dBus:xxxxxxxx 
+cycle:         231 aBus: 0000134  dBus:eafffffe 
+cycle:         232 aBus: 0000138  dBus:xxxxxxxx 
+cycle:         233 aBus: 000013c  dBus:xxxxxxxx 
+cycle:         234 aBus: 0000134  dBus:eafffffe 
+cycle:         235 aBus: 0000138  dBus:xxxxxxxx 
+cycle:         236 aBus: 000013c  dBus:xxxxxxxx 
+cycle:         237 aBus: 0000134  dBus:eafffffe 
+cycle:         238 aBus: 0000138  dBus:xxxxxxxx 
+cycle:         239 aBus: 000013c  dBus:xxxxxxxx 
+cycle:         240 aBus: 0000134  dBus:eafffffe 
+cycle:         241 aBus: 0000138  dBus:xxxxxxxx 
+210000 s
+cycle:         242 aBus: 000013c  dBus:xxxxxxxx 
+cycle:         243 aBus: 0000134  dBus:eafffffe 
+cycle:         244 aBus: 0000138  dBus:xxxxxxxx 
+cycle:         245 aBus: 000013c  dBus:xxxxxxxx 
+cycle:         246 aBus: 0000134  dBus:eafffffe 
+cycle:         247 aBus: 0000138  dBus:xxxxxxxx 
+cycle:         248 aBus: 000013c  dBus:xxxxxxxx 
+cycle:         249 aBus: 0000134  dBus:eafffffe 
+cycle:         250 aBus: 0000138  dBus:xxxxxxxx 
+cycle:         251 aBus: 000013c  dBus:xxxxxxxx 
+cycle:         252 aBus: 0000134  dBus:eafffffe 
+cycle:         253 aBus: 0000138  dBus:xxxxxxxx 
+cycle:         254 aBus: 000013c  dBus:xxxxxxxx 
+cycle:         255 aBus: 0000134  dBus:eafffffe 
+cycle:         256 aBus: 0000138  dBus:xxxxxxxx 
+cycle:         257 aBus: 000013c  dBus:xxxxxxxx 
+cycle:         258 aBus: 0000134  dBus:eafffffe 
+224000 s
+cycle:         259 aBus: 0000138  dBus:xxxxxxxx 
+cycle:         260 aBus: 000013c  dBus:xxxxxxxx 
+cycle:         261 aBus: 0000134  dBus:eafffffe 
+cycle:         262 aBus: 0000138  dBus:xxxxxxxx 
+cycle:         263 aBus: 000013c  dBus:xxxxxxxx 
+cycle:         264 aBus: 0000134  dBus:eafffffe 
+cycle:         265 aBus: 0000138  dBus:xxxxxxxx 
+cycle:         266 aBus: 000013c  dBus:xxxxxxxx 
+cycle:         267 aBus: 0000134  dBus:eafffffe 
+cycle:         268 aBus: 0000138  dBus:xxxxxxxx 
+cycle:         269 aBus: 000013c  dBus:xxxxxxxx 
+cycle:         270 aBus: 0000134  dBus:eafffffe 
+cycle:         271 aBus: 0000138  dBus:xxxxxxxx 
+cycle:         272 aBus: 000013c  dBus:xxxxxxxx 
+cycle:         273 aBus: 0000134  dBus:eafffffe 
+cycle:         274 aBus: 0000138  dBus:xxxxxxxx 
+cycle:         275 aBus: 000013c  dBus:xxxxxxxx 
+cycle:         276 aBus: 0000134  dBus:eafffffe 
+238000 s
+cycle:         277 aBus: 0000138  dBus:xxxxxxxx 
+cycle:         278 aBus: 000013c  dBus:xxxxxxxx 
+cycle:         279 aBus: 0000134  dBus:eafffffe 
+cycle:         280 aBus: 0000138  dBus:xxxxxxxx 
+cycle:         281 aBus: 000013c  dBus:xxxxxxxx 
+cycle:         282 aBus: 0000134  dBus:eafffffe 
+cycle:         283 aBus: 0000138  dBus:xxxxxxxx 
+cycle:         284 aBus: 000013c  dBus:xxxxxxxx 
+cycle:         285 aBus: 0000134  dBus:eafffffe 
+cycle:         286 aBus: 0000138  dBus:xxxxxxxx 
+cycle:         287 aBus: 000013c  dBus:xxxxxxxx 
+cycle:         288 aBus: 0000134  dBus:eafffffe 
+cycle:         289 aBus: 0000138  dBus:xxxxxxxx 
+cycle:         290 aBus: 000013c  dBus:xxxxxxxx 
+cycle:         291 aBus: 0000134  dBus:eafffffe 
+cycle:         292 aBus: 0000138  dBus:xxxxxxxx 
+cycle:         293 aBus: 000013c  dBus:xxxxxxxx 
+252000 s
+cycle:         294 aBus: 0000134  dBus:eafffffe 
+cycle:         295 aBus: 0000138  dBus:xxxxxxxx 
+cycle:         296 aBus: 000013c  dBus:xxxxxxxx 
+cycle:         297 aBus: 0000134  dBus:eafffffe 
+cycle:         298 aBus: 0000138  dBus:xxxxxxxx 
+cycle:         299 aBus: 000013c  dBus:xxxxxxxx 
+cycle:         300 aBus: 0000134  dBus:eafffffe 
+cycle:         301 aBus: 0000138  dBus:xxxxxxxx 
+cycle:         302 aBus: 000013c  dBus:xxxxxxxx 
+cycle:         303 aBus: 0000134  dBus:eafffffe 
+cycle:         304 aBus: 0000138  dBus:xxxxxxxx 
+cycle:         305 aBus: 000013c  dBus:xxxxxxxx 
+cycle:         306 aBus: 0000134  dBus:eafffffe 
+cycle:         307 aBus: 0000138  dBus:xxxxxxxx 
+cycle:         308 aBus: 000013c  dBus:xxxxxxxx 
+cycle:         309 aBus: 0000134  dBus:eafffffe 
+cycle:         310 aBus: 0000138  dBus:xxxxxxxx 
+cycle:         311 aBus: 000013c  dBus:xxxxxxxx 
+           V C S   S i m u l a t i o n   R e p o r t 
+Time: 252000
+CPU Time:      0.560 seconds;       Data structure size:   0.7Mb
+Thu Nov 21 19:02:14 2024
