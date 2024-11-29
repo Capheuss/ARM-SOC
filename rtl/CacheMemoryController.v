@@ -26,6 +26,18 @@ module CacheMemoryController (
     output reg mem_enable
 );
 
+    // L1 and L2 cache parameters (determine how many writes per miss)
+    // NOTE: L2_CACHELINE_SIZE should always be larger than L1_CACHELINE_SIZE
+    parameter L1_CACHELINE_BYTE_SIZE = 8'd8; // 8B cache line (2 writes per miss)
+    parameter L2_CACHELINE_BYTE_SIZE = 8'd16; // 16B cache line (4 writes per miss)
+    `define L1_OFFSET_MASK (L1_CACHELINE_BYTE_SIZE - 1'b1)
+    `define L2_OFFSET_MASK (L2_CACHELINE_BYTE_SIZE - 1'b1)
+    `define L1_CACHELINE_WORDS_SIZE (L1_CACHELINE_BYTE_SIZE >> 2)
+    `define L2_CACHELINE_WORDS_SIZE (L2_CACHELINE_BYTE_SIZE >> 2)
+    reg [7:0] remaining_l1_writes;
+    reg [7:0] remaining_l2_writes;
+    reg [31:0] start_write_addr;
+
     // Performance counter regs
     reg [31:0] MEM_ACCESS_COUNTER;
     reg [31:0] L1_HIT_COUNTER;
@@ -39,16 +51,20 @@ module CacheMemoryController (
     parameter L2_MISS_COUNTER_ADDR = 32'h810;
     
     // State machine regs
-    reg [2:0] STATE;
+    reg [3:0] STATE;
     reg RW;
     reg [31:0] addr_buffer;
     reg [31:0] data_buffer;
     reg [31:0] l1_l2_mem_data_buffer;
-    parameter WAIT_FOR_WISHBONE_REQUEST = 3'b000;
-    parameter SET_ACCESS_ADDR = 3'b001;
-    parameter SEND_CACHE_MEM_ACCESS_REQUEST = 3'b010;
-    parameter RESET_AND_WAIT_FOR_DATA = 3'b011;
-    parameter SEND_DATA_TO_WISHBONE = 3'b100;
+    localparam WAIT_FOR_WISHBONE_REQUEST = 4'd0;
+    localparam SET_ACCESS_ADDR = 4'd1;
+    localparam HANDLE_MISSES_INIT = 4'd2;
+    localparam HANDLE_MISSES_LOOP_READ = 4'd3;
+    localparam HANDLE_MISSES_LOOP_READ_STALL = 4'd4;
+    localparam HANDLE_MISSES_LOOP_WRITE = 4'd5;
+    localparam READ_WRITE_DATA_CACHE = 4'd6;
+    localparam RESET_AND_WAIT_FOR_DATA = 4'd7;
+    localparam SEND_DATA_TO_WISHBONE = 4'd8;
 
     always @ ( posedge clk ) begin
         if ( !reset_b ) begin
@@ -68,6 +84,9 @@ module CacheMemoryController (
             l2_enable <= 1'b0;
             mem_rw <= 1'b0;
             mem_enable <= 1'b0;
+            remaining_l1_writes <= 8'd0;
+            remaining_l2_writes <= 8'd0;
+            start_write_addr <= 32'b0;
         end else begin
             // Cache/Memory Controller State Machine
             case ( STATE )
@@ -93,7 +112,7 @@ module CacheMemoryController (
                 SET_ACCESS_ADDR: begin
                     if ( addr_buffer <= 32'h7FF ) begin
                         // If accessing memory, continue to memory access states
-                        STATE <= SEND_CACHE_MEM_ACCESS_REQUEST;
+                        STATE <= HANDLE_MISSES_INIT;
                         
                         l1_l2_mem_addr <= addr_buffer;
                         MEM_ACCESS_COUNTER <= MEM_ACCESS_COUNTER + 1'b1;
@@ -110,45 +129,96 @@ module CacheMemoryController (
                     end
                 end
 
-                // SEND_CACHE_MEM_ACCESS_REQUEST
-                //      If L1 hit, increase L1 hit counter, else increase L1 miss counter
-                //      If L1 miss: If L2 hit, increase L2 hit counter, else increase L2 miss counter
-                //          NOTE: only update L2 counters upon an L1 miss
-                //      If write, set all write signals (L1, L2, Mem) with data and enable all modules
-                //      If read,
-                //          If L1 hit, enable L1 and read L1
-                //          If L1 miss and L2 hit, enable L2 and read L2
-                //          If L1 miss and L2 miss, enable MEM and read MEM
-                SEND_CACHE_MEM_ACCESS_REQUEST: begin
-                    STATE <= RESET_AND_WAIT_FOR_DATA;
-
-                    // Update performance counters
+                HANDLE_MISSES_INIT: begin
                     if ( l1_hit ) begin
-                        L1_HIT_COUNTER <= L1_HIT_COUNTER + 1'b1;
+                        // do nothing, inclusive cache
+                        STATE <= READ_WRITE_DATA_CACHE;
                     end else if ( l2_hit ) begin
-                        L1_MISS_COUNTER <= L1_MISS_COUNTER + 1'b1;
-                        L2_HIT_COUNTER <= L2_HIT_COUNTER + 1'b1;
+                        // get data from L2 and fill L1 cache line
+                        STATE <= HANDLE_MISSES_LOOP_READ;
+                        remaining_l1_writes <= `L1_CACHELINE_WORDS_SIZE;
+                        remaining_l2_writes <= 8'd0;
+                        start_write_addr <= addr_buffer & (~`L1_OFFSET_MASK);
                     end else begin
-                        L1_MISS_COUNTER <= L1_MISS_COUNTER + 1'b1;
-                        L2_MISS_COUNTER <= L2_MISS_COUNTER + 1'b1;
+                        // get data from MEM and fill L1 and L2 cache line
+                        STATE <= HANDLE_MISSES_LOOP_READ;
+                        remaining_l1_writes <= `L1_CACHELINE_WORDS_SIZE;
+                        remaining_l2_writes <= `L2_CACHELINE_WORDS_SIZE;
+                        start_write_addr <= addr_buffer & (~`L2_OFFSET_MASK);
+                    end
+                end
+
+                HANDLE_MISSES_LOOP_READ: begin
+                    l1_rw <= 1'b0;
+                    l1_enable <= 1'b0;
+                    l2_rw <= 1'b0;
+                    l2_enable <= 1'b0;
+
+                    if ( remaining_l1_writes == 8'd0 && remaining_l2_writes == 8'd0 ) begin
+                        STATE <= READ_WRITE_DATA_CACHE;
+                    end else begin
+                        STATE <= HANDLE_MISSES_LOOP_READ_STALL;
+                        l1_l2_mem_addr <= start_write_addr;
+
+                        if ( remaining_l2_writes == 8'd0 ) begin
+                            // read from L2
+                            l2_enable <= 1'b1;
+                            l2_rw <= 1'b0;
+                        end else begin
+                            // read from MEM
+                            mem_enable <= 1'b1;
+                            mem_rw <= 1'b0;
+                        end
+                    end
+                end
+
+                HANDLE_MISSES_LOOP_READ_STALL: begin
+                    STATE <= HANDLE_MISSES_LOOP_WRITE;
+
+                    // Disable all memory modules to prevent double read/write
+                    l1_enable <= 1'b0;
+                    l2_enable <= 1'b0;
+                    mem_enable <= 1'b0;
+                end
+
+                HANDLE_MISSES_LOOP_WRITE: begin
+                    STATE <= HANDLE_MISSES_LOOP_READ;
+                    start_write_addr <= start_write_addr + 4;
+
+                    // write to L1 if the appropriate address is being used
+                    // the data being written will currently be on the l1_l2_mem_data bus
+                    if ( remaining_l1_writes ) begin
+                        // if our current write addr is within the correct L1 cache line, write
+                        if ( (start_write_addr & (~`L1_OFFSET_MASK)) == (addr_buffer & (~`L1_OFFSET_MASK)) ) begin
+                            remaining_l1_writes <= remaining_l1_writes - 1'b1;
+
+                            l1_rw <= 1'b1;
+                            l1_enable <= 1'b1;
+                        end
                     end
 
-                    // Only get to this state on a valid memory address
-                    // Send write/read request
+                    if ( remaining_l2_writes ) begin
+                        // guaranteed to be in L2 cache line if L2 cache line size is always > L1 cache line size
+                        remaining_l2_writes <= remaining_l2_writes - 1'b1;
+
+                        l2_rw <= 1'b1;
+                        l2_enable <= 1'b1;
+                    end
+                end
+
+                // READ_WRITE_DATA_CACHE
+                //      If read, read data from L1 (guaranteed to be a hit now)
+                //      If write, write data to L1, L2 and MEM (writethrough)
+                READ_WRITE_DATA_CACHE: begin
+                    STATE <= RESET_AND_WAIT_FOR_DATA;
+                    l1_l2_mem_addr <= addr_buffer;
+
                     if ( RW == 1'b0 ) begin
                         // Memory read
-                        if ( l1_hit ) begin
-                            l1_rw <= 1'b0;
-                            l1_enable <= 1'b1;
-                        end else if ( l2_hit ) begin
-                            l2_rw <= 1'b0;
-                            l2_enable <= 1'b1;
-                        end else begin
-                            mem_rw <= 1'b0;
-                            mem_enable <= 1'b1;
-                        end
-                    end else if ( RW == 1'b1 ) begin
-                        // Memory write, writethrough
+                        l1_rw <= 1'b0;
+                        l1_enable <= 1'b1;
+                    end else begin
+                        // Memory write (writethrough)
                         l1_rw <= 1'b1;
                         l1_enable <= 1'b1;
                         l2_rw <= 1'b1;
