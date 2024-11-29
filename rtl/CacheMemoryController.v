@@ -9,7 +9,7 @@ module CacheMemoryController (
     input read,
     input write,
     output reg [31:0] data_out,
-    output reg data_out_ready,
+    output reg transaction_done,
     // Cache/Memory signals
     output reg [31:0] l1_l2_mem_addr,
     inout [31:0] l1_l2_mem_data,
@@ -76,7 +76,7 @@ module CacheMemoryController (
             L2_HIT_COUNTER <= 32'd0;
             L2_MISS_COUNTER <= 32'd0;
             data_out <= 32'd0;
-            data_out_ready <= 1'b0;
+            transaction_done <= 1'b0;
             l1_l2_mem_addr <= 32'd0;
             l1_rw <= 1'b0;
             l1_enable <= 1'b0;
@@ -93,7 +93,7 @@ module CacheMemoryController (
                 // WAIT_FOR_WISHBONE_REQUEST
                 //      Wait for a read/write signal from WISHBONE
                 WAIT_FOR_WISHBONE_REQUEST: begin
-                    data_out_ready <= 1'b0;
+                    transaction_done <= 1'b0;
 
                     if ( read | write ) begin
                         STATE <= SET_ACCESS_ADDR;
@@ -119,7 +119,7 @@ module CacheMemoryController (
                     end else begin
                         // If accessing registers, immediately send data back to WISHBONE
                         STATE <= WAIT_FOR_WISHBONE_REQUEST;
-                        data_out_ready <= 1'b1;
+                        transaction_done <= 1'b1;
 
                         if ( addr_buffer == MEM_ACCESS_COUNTER_ADDR ) data_out <= MEM_ACCESS_COUNTER;
                         else if ( addr_buffer == L1_HIT_COUNTER_ADDR ) data_out <= L1_HIT_COUNTER;
@@ -185,6 +185,8 @@ module CacheMemoryController (
                     STATE <= HANDLE_MISSES_LOOP_READ;
                     start_write_addr <= start_write_addr + 4;
 
+                    
+
                     // write to L1 if the appropriate address is being used
                     // the data being written will currently be on the l1_l2_mem_data bus
                     if ( remaining_l1_writes ) begin
@@ -192,6 +194,8 @@ module CacheMemoryController (
                         if ( (start_write_addr & (~`L1_OFFSET_MASK)) == (addr_buffer & (~`L1_OFFSET_MASK)) ) begin
                             remaining_l1_writes <= remaining_l1_writes - 1'b1;
 
+                            l1_l2_mem_addr <= start_write_addr;
+                            l1_l2_mem_data_buffer <= l1_l2_mem_data;
                             l1_rw <= 1'b1;
                             l1_enable <= 1'b1;
                         end
@@ -201,6 +205,8 @@ module CacheMemoryController (
                         // guaranteed to be in L2 cache line if L2 cache line size is always > L1 cache line size
                         remaining_l2_writes <= remaining_l2_writes - 1'b1;
 
+                        l1_l2_mem_addr <= start_write_addr;
+                        l1_l2_mem_data_buffer <= l1_l2_mem_data;
                         l2_rw <= 1'b1;
                         l2_enable <= 1'b1;
                     end
@@ -239,17 +245,26 @@ module CacheMemoryController (
                     l1_enable <= 1'b0;
                     l2_enable <= 1'b0;
                     mem_enable <= 1'b0;
+
+                    // TODO:
+                    // NOTE: also resetting RW signals (unnecessarily) for easier debugging
+                    l1_rw <= 1'b0;
+                    l2_rw <= 1'b0;
+                    mem_rw <= 1'b0;
                 end
 
                 // SEND_DATA_TO_WISHBONE
                 //      Grab the data off the cache/memory bus and send to WISHBONE
                 SEND_DATA_TO_WISHBONE: begin
                     STATE <= WAIT_FOR_WISHBONE_REQUEST;
+                    // transaction done
+                    //      write - L1, L2 and MEM writes are done
+                    //      read - data is ready for WISHBONE slave
+                    transaction_done <= 1'b1;
 
                     if ( RW == 1'b0 && addr_buffer <= 32'h7FF ) begin
                         // Memory read, send data to WISHBONE
                         data_out <= l1_l2_mem_data;
-                        data_out_ready <= 1'b1;
                     end
                 end
             endcase
@@ -257,6 +272,6 @@ module CacheMemoryController (
     end
 
     // If the controller is writing, set the bus to the internal buffer
-    assign l1_l2_mem_data = ( RW == 1'b1 ) ? l1_l2_mem_data_buffer : 32'hZZZZZZZZ;
+    assign l1_l2_mem_data = ( (l1_enable && l1_rw) || (l2_enable && l2_rw) || (mem_enable && mem_rw) ) ? l1_l2_mem_data_buffer : 32'hZZZZZZZZ;
 
 endmodule
