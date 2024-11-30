@@ -189,13 +189,15 @@ begin
 	wire [31:0] cmc_dataBus, slave_dataBus, cmc_addressBus;
 	wire cmc_read, cmc_write, arm_pause;
 
-	wire mem_rw, mem_enable;
+	wire mem_rw, mem_enable, phi_enable;
 	wire [31:0] l1_l2_mem_addr, l1_l2_mem_data;
+
+	assign phi_enable = ~arm_pause;
 
 	cmu CMU (	
 		.clk_i(clk), 
 		.clear_i(clear), 
-		.arm_pause(arm_pause), 
+		.phi_enable(phi_enable), 
 		.phi1(phi1), 
 		.phi2(phi2), 
 		.clear_o(reset), 

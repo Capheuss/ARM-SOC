@@ -27,10 +27,27 @@ wire adr_valid = (addressBus >= mem_start) && (addressBus <= mem_end);
 reg [25:0] prev_adr;
 wire adr_done = (addressBus == prev_adr);
 
-wire cmd_done = (adr_done || stb_o);
+reg stb_o_buf;
+wire cmd_done = (adr_done || stb_o_buf);
 
-//set tagn_o to 0 (not user defined).
-assign tagn_o = 1'b0;
+//adr_o 
+assign adr_o = (stb_o_buf) ? addressBus : 32'bz;
+
+//we_o control
+assign we_o = (stb_o_buf) ? memoryWrite : 1'bz;
+
+//dat_o control
+assign dat_o = (stb_o_buf) ? dataBus : 32'bz;
+
+//stb_o control
+assign stb_o = stb_o_buf;
+
+//cyc_o control
+assign cyc_o = stb_o_buf;
+
+//dataBus output control
+reg [31:0] dataBus_buf;
+assign dataBus = (memoryRead) ? dataBus_buf : 32'bz;
 
 //prev_adr control
 always @(posedge clk_i ) begin
@@ -42,19 +59,6 @@ always @(posedge clk_i ) begin
         end
     end
 end
-
-//adr_o 
-assign adr_o = (!ack_i) ? addressBus : 32'bz;
-
-//we_o control
-assign we_o = (memoryWrite) ? memoryWrite : memoryRead;
-
-//dat_o control
-assign dat_o = (memoryWrite) ? dataBus : 32'bz;
-
-//stb_o control
-reg stb_o_buf;
-assign stb_o = stb_o_buf;
 
 always @(posedge clk_i ) begin
     if (!rst_i) begin
@@ -68,18 +72,11 @@ always @(posedge clk_i ) begin
     end
 end
 
-//cyc_o control
-assign cyc_o = stb_o_buf;
-
-//dataBus output control
-reg [31:0] dataBus_buf;
-assign dataBus = (memoryRead) ? dataBus_buf : 32'bz;
-
 always @(posedge clk_i) begin
     if (!rst_i) begin
         dataBus_buf = 32'bz;
     end else begin
-        if (memoryRead && ack_i) dataBus_buf <= dat_i;
+        if (ack_i) dataBus_buf <= dat_i;
     end
 end
     
@@ -93,69 +90,73 @@ module SLAVE (
     //Master signals
     input [31:0] dat_i,
     input [25:0] adr_i,
-    input tag1_i,
+    input tagn_i,
     input we_i,
     input stb_i,
     input cyc_i,
 
-    output reg [31:0] dat_o,
-    output tag1_o,
-    output ack_o,
+    output [31:0] dat_o,
+    output tagn_o,
+    output reg ack_o,
 
     //Cache Controller signals
     input [31:0] cmc_data_i,
+    input transaction_done,
 
     output reg [31:0] cmc_adr_o,
     output [31:0] cmc_data_o,
-    output cmc_r_o,
-    output cmc_w_o
+    output reg cmc_r_o,
+    output reg cmc_w_o,
+    output reg wss
 );
 
-reg cmd_serv;
-wire new_cmd = (stb_i && cyc_i);
-wire cmd_done = (!stb_i && !cyc_i);
-
-wire send_ack = (tag1_i && !we_i) || we_i;
-
-assign cmc_data_o = (we_o) ? dat_i : 32'bz;
-assign dat_o = (!we_i) ? cmc_data_i : 32'bz;
-
-//set read/write signal
-assign cmc_r_o = (!cmd_done) ? !we_i : 1'b0;
-assign cmc_w_o = (new_cmd) ? we_i : 1'b0;
-
-//set tag1_o to pause processor until data_out_ready signal
-assign tag1_o = (!we_i && new_cmd) ? !tag1_i : 1'b0;
+assign cmc_adr_o = (stb_i) ? {6'b0, adr_i} : 32'bz;
+assign cmc_data_o = (stb_i) ? dat_i : 32'bz;
+assign dat_o = (ack_o) ? cmc_data_i : 32'bz;
 
 //set ack_o
-assign ack_o = cmd_serv;
-always @(negedge clk_i ) begin
+always @(negedge clk_i) begin
     if (!rst_i) begin
+        ack_o <= 1'b0;
+    end else begin
+        if (stb_i && transaction_done) begin
+            ack_o <= 1'b1;
+        end else if (!stb_i) begin
+            ack_o <= 1'b0;
+        end
+    end
+end
+
+//set rw signals for cache controller
+reg cmd_serv;
+always @(negedge clk_i) begin
+    if (!rst_i) begin
+        cmc_r_o <= 1'b0;
+        cmc_w_o <= 1'b0;
         cmd_serv <= 1'b0;
     end else begin
-        if (new_cmd && !cmd_serv && send_ack) begin
+        if (stb_i && !cmd_serv) begin
+            cmc_r_o <= ~we_i;
+            cmc_w_o <= we_i;
             cmd_serv <= 1'b1;
-        end else if (cmd_done) begin
+        end else if (cmd_serv) begin
+            cmc_r_o <= 1'b0;
+            cmc_w_o <= 1'b0;
+        end else if (!stb_i) begin
             cmd_serv <= 1'b0;
         end
     end
 end
 
+//set pause signal for cmu
 always @(negedge clk_i) begin
-    if (!rst_i) begin
-        dat_o <= 32'bz;
+    if(!rst_i) begin
+        wss <= 1'b0;
     end else begin
-        if(new_cmd && !cmd_serv && !we_i && tag1_i) dat_o <= cmc_data_i;
-    end
-end
-
-//set memory address to access
-always @(negedge clk_i ) begin
-    if (!rst_i) begin
-       cmc_adr_o <= 32'bz; 
-    end else begin
-        if (new_cmd) begin
-            cmc_adr_o <= {6'b0, adr_i};
+        if (stb_i && !transaction_done) begin
+            wss <= 1'b1;
+        end else if (transaction_done) begin
+            wss <= 1'b0;
         end
     end
 end
@@ -217,23 +218,24 @@ SLAVE wish_slave (
     //Master signals
     .dat_i(dat_mosi),
     .adr_i(adr),
-    .tag1_i(),
+    .tagn_i(),
     .we_i(we),
     .stb_i(stb),
     .cyc_i(cyc),
 
     .dat_o(dat_miso),
     .ack_o(ack),
+    .tagn_o(),
 
     //Cache Controller signals
     .cmc_data_i(cmc_data_i),
-    .tag1_i(cmc_data_ready),
+    .transaction_done(cmc_data_ready),
 
-    .tag1_o(arm_pause),
     .cmc_adr_o(cmc_adr_o),
     .cmc_data_o(cmc_data_o),
     .cmc_r_o(cmc_r_o),
-    .cmc_w_o(cmc_w_o)
+    .cmc_w_o(cmc_w_o),
+    .wss(arm_pause)
 );
     
 endmodule

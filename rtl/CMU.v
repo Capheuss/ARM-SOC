@@ -1,7 +1,7 @@
 module cmu (
     input clk_i,
     input clear_i,
-    input arm_pause,
+    input phi_enable,
 
     output phi1,
     output phi2,
@@ -18,7 +18,7 @@ assign phi2 = (clk_cnt[1] && ~clk_cnt[0]);
 
 always @(posedge clk_i ) begin
     if(!clear_i) clk_cnt <= 2'b00;
-    else clk_cnt <= clk_cnt + (!arm_pause);
+    else clk_cnt <= clk_cnt + phi_enable;
 end
 
 endmodule
