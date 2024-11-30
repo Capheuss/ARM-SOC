@@ -185,12 +185,24 @@ begin
 			if (`SCAN_CIRCULAR) scanin = scanout;
 		end
 
-	wire clock, reset;
+	// shared signals
+	wire clock, reset_b;
+
+	// ARM / WISHBONE signals
 	wire [31:0] cmc_dataBus, slave_dataBus, cmc_addressBus;
 	wire cmc_read, cmc_write, arm_pause;
 
-	wire mem_rw, mem_enable, phi_enable;
-	wire [31:0] l1_l2_mem_addr, l1_l2_mem_data;
+	// Cache Controller signals
+	wire [31:0] l1_l2_mem_addr_out;
+	wire [31:0] l1_l2_mem_data_inout;
+	wire l1_hit_in;
+    wire l2_hit_in;
+    wire l1_rw_out;
+    wire l1_enable_out;
+    wire l2_rw_out;
+    wire l2_enable_out;
+    wire mem_rw_out;
+    wire mem_enable_out;
 
 	assign phi_enable = ~arm_pause;
 
@@ -204,54 +216,17 @@ begin
 		.clk_o(clock)
 	);
 
-	mem memoryFile( 	
-		.dataBus(l1_l2_mem_data),
-		.addressBus(l1_l2_mem_addr),
-		.clk(clock), 
-		.rw(mem_rw), 
-		.en(mem_enable)
-	);
-	
-	// TODO:
-	l1cache L1Cache(
-		.clk(),
-		.addr(),
-		.rw(),
-		.enable(),
-		.data_out(),
-		.hit()
-	);
-
-	// TODO:
-	l1cache L2Cache(
-		.clk(),
-		.addr(),
-		.rw(),
-		.enable(),
-		.data_out(),
-		.hit()
-	);
-
-	// TODO:
-	cachememcontroller CacheMemoryController(
-		.clk(),
-		.reset_b(),
-		.addr(),
-		.data(),
-		.read(),
-		.write(),
-		.data_out(),
-		.data_out_read(),
-		.l1_l2_mem_addr(),
-		.l1_l2_mem_data(),
-		.l1_hit(),
-		.l1_rw(),
-		.l1_enable(),
-		.l2_hit(),
-		.l2_rw(),
-		.l2_enable(),
-		.mem_rw(),
-		.mem_enable()
+	arm ARM( 	
+		.phi1(phi1), 
+		.phi2(phi2),
+		.clear(reset),
+		.test(test),
+		.scanin(scanin),
+		.scanout(scanout),
+		.addressBus(addressBus), 
+		.dataBus(dataBus), 
+		.memoryRead(r), 
+		.memoryWrite(w)
 	);
 
 	wbbi WBBI (	
@@ -275,20 +250,60 @@ begin
 
 		.arm_pause(arm_pause)
 	);
+	
+    CacheMemoryController controller(
+        .clk(clock),
+        .reset_b(clear_b),
+        // Wishbone signals
+        .addr(cmc_addressBus),      // Memory will be 0x000 to 0x7FFF
+        .data(cmc_dataBus),
+        .read(cmc_read),
+        .write(cmc_write),
+        .data_out(slave_dataBus),
+        .transaction_done(cmc_data_ready),
+        // Cache/Memory signals
+        .l1_l2_mem_addr(l1_l2_mem_addr_out),
+        .l1_l2_mem_data(l1_l2_mem_data_inout),
+        // L1 signals
+        .l1_hit(l1_hit_in),
+        .l1_rw(l1_rw_out),
+        .l1_enable(l1_enable_out),
+        // L2 signals
+        .l2_hit(l2_hit_in),
+        .l2_rw(l2_rw_out),
+        .l2_enable(l2_enable_out),
+        // Memory signals
+        .mem_rw(mem_rw_out),
+        .mem_enable(mem_enable_out)
+    );
 
-	arm ARM( 	
-		.phi1(phi1), 
-		.phi2(phi2),
-		.clear(reset),
-		.test(test),
-		.scanin(scanin),
-		.scanout(scanout),
-		.addressBus(addressBus), 
-		.dataBus(dataBus), 
-		.memoryRead(r), 
-		.memoryWrite(w)
-	);
+    // 8B Cache lines
+    L1Cache l1cache(
+        .clk(clock),
+        .addr(l1_l2_mem_addr_out),
+        .rw(l1_rw_out),
+        .enable(l1_enable_out),
+        .data_inout(l1_l2_mem_data_inout),
+        .hit(l1_hit_in)
+    );
 
+    // 16B Cache lines
+    L2Cache l2cache(
+        .clk(clock),
+        .addr(l1_l2_mem_addr_out),
+        .rw(l2_rw_out),
+        .enable(l2_enable_out),
+        .data_inout(l1_l2_mem_data_inout),
+        .hit(l2_hit_in)
+    );
+
+	mem mem(
+        .dataBus(l1_l2_mem_data_inout),
+        .addressBus(l1_l2_mem_addr_out),
+        .clk(clock),
+        .rw(mem_rw_out),
+        .en(mem_enable_out)
+    );
 
   always 
 	begin
@@ -319,31 +334,31 @@ begin
 		end
 	end
 	
-  initial
-	begin
-//  	$dumpvars;
-	  regsFile = $fopen("regsFile.txt"); 
-  	if ( regsFile == 0) $finish;
+//   initial
+// 	begin
+// //  	$dumpvars;
+// 	  regsFile = $fopen("regsFile.txt"); 
+//   	if ( regsFile == 0) $finish;
 	
-	StrobeRegsSTRUCT;
+// 	StrobeRegsSTRUCT;
 		
-	for(i = 0; i< 64; i= i+ 1)
-		$display("%d: %h", i, TOP.MEM.mem[i]);
+// 	for(i = 0; i< 64; i= i+ 1)
+// 		$display("%d: %h", i, TOP.MEM.mem[i]);
 
-	$stop;
-	for (cycles = 0; cycles <= `CYCLES; cycles = cycles + 1)
-		begin
-//		if (cycles == `START_WAVES) Waves;
-		@(negedge phi2); #1;
-			StrobeRegsSTRUCT;
-		end
-	@(negedge phi2); #1;
-	for(i = 0; i< 64; i= i+ 1)
-		$display("%d: %h", i, TOP.MEM.mem[i]);
-	$stop;
-	$fclose (regsFile);
-	$finish(2);
-       	end  
+// 	$stop;
+// 	for (cycles = 0; cycles <= `CYCLES; cycles = cycles + 1)
+// 		begin
+// //		if (cycles == `START_WAVES) Waves;
+// 		@(negedge phi2); #1;
+// 			StrobeRegsSTRUCT;
+// 		end
+// 	@(negedge phi2); #1;
+// 	for(i = 0; i< 64; i= i+ 1)
+// 		$display("%d: %h", i, TOP.MEM.mem[i]);
+// 	$stop;
+// 	$fclose (regsFile);
+// 	$finish(2);
+//        	end  
 
 
 
