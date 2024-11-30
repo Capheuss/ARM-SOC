@@ -1,7 +1,0 @@
-Command exited with non-zero status 255
-{"vcs1":{"timestamp_begin":1731896413.599332641, "rt":0.19, "ut":0.10, "st":0.03}}
-{"SNPS_VCS_INTERNAL_ROOT_START_TIME": 1731896413.275852083}
-{"VCS_COMP_START_TIME": 1731896413.275852083}
-{"VCS_COMP_END_TIME": 1731896413.865209812}
-{"VCS_USER_OPTIONS": "-full64 -f master -debug"}
-{"vcs1": {"peak_mem": 3264735}}

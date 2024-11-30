@@ -1,0 +1,9 @@
+# Simulation files
+rtl/csrc/*
+rtl/simv.daidir/*
+rtl/DVEfiles/*
+rtl/.synopsys*
+rtl/.restartSimSession*
+rtl/simv
+rtl/inter.vpd
+rtl/ucli.key
