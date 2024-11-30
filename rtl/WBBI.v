@@ -103,7 +103,7 @@ module SLAVE (
     input [31:0] cmc_data_i,
     input transaction_done,
 
-    output reg [31:0] cmc_adr_o,
+    output [31:0] cmc_adr_o,
     output [31:0] cmc_data_o,
     output reg cmc_r_o,
     output reg cmc_w_o,
@@ -178,10 +178,10 @@ module wbbi (
     input [31:0] cmc_data_i,
     input cmc_data_ready,
 
-    output [25:0] cmc_adr_o,
+    output [31:0] cmc_adr_o,
     output cmc_r_o,
     output cmc_w_o,
-    output [31:0] cmc_data_o
+    output [31:0] cmc_data_o,
 
     output arm_pause
 );
