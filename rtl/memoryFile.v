@@ -5,32 +5,37 @@ module mem (
     input clk, rw, en
 );
 
-`define memsize 2048 //2^11 address spaces
+`define memsize 2048 // 2KB 2^11 address spaces
 
-reg [31:0] memory [0 : `memsize - 1]; //memory goes from 0 to 0x7FF
+wire memoryIndex = addressBus >> 2;
+
+reg [31:0] memory [0 : (`memsize >> 2) - 1]; //memory goes from 0 to 0x7FF
 reg [31:0] mem_data;
 
 initial $readmemh("../images/mem.data", memory);
 
-wire memory_read = !rw && en;
-assign dataBus = (memory_read) ? mem_data : 32'bz;
+reg rw_sync;
+reg en_sync;
+
+wire memory_read_bus = !rw_sync && en_sync;
+assign dataBus = (memory_read_bus) ? mem_data : 32'bz;
 
 //memory write
 always @(posedge clk) begin
+    rw_sync <= rw;
+    en_sync <= en;
+
+    // memory write
     if (rw && en) begin
         if (addressBus >= `memsize); //do nothing
-        else memory[addressBus] = dataBus;
-    end 
-end
+        else memory[memoryIndex] <= dataBus;
+    end
 
-//memory read
-always @(rw or en) begin
-    #1 //wait for address bus to stabilize before reading
-    if (en && !rw) begin
+    // memory read
+    if (!rw && en) begin
         if (addressBus >= `memsize); //do nothing
-        else mem_data = memory[addressBus];
+        else mem_data <= memory[memoryIndex];
     end
 end
-
     
 endmodule
