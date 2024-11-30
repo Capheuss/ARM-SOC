@@ -50,7 +50,7 @@ reg [31:0] dataBus_buf;
 assign dataBus = (memoryRead) ? dataBus_buf : 32'bz;
 
 //prev_adr control
-always @(posedge clk_i ) begin
+always @(posedge clk_i) begin
     if (!rst_i) begin
         prev_adr <= 26'h3FFFFFF;
     end else begin
@@ -60,7 +60,7 @@ always @(posedge clk_i ) begin
     end
 end
 
-always @(posedge clk_i ) begin
+always @(posedge clk_i) begin
     if (!rst_i) begin
         stb_o_buf <= 1'b0;
     end else begin
