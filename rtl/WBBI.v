@@ -47,7 +47,20 @@ assign cyc_o = stb_o_buf;
 
 //dataBus output control
 reg [31:0] dataBus_buf;
-assign dataBus = (memoryRead) ? dataBus_buf : 32'bz;
+reg dataBus_en;
+assign dataBus = (dataBus_en) ? dataBus_buf : 32'bz;
+
+always @(posedge clk_i) begin
+    if (!rst_i) begin
+        dataBus_en <= 1'b0;
+    end else begin
+        if (memoryRead) begin
+            dataBus_en <= 1'b1;
+        end else if (memoryWrite) begin
+            dataBus_en <= 1'b0;
+        end
+    end
+end
 
 //prev_adr control
 always @(posedge clk_i) begin
