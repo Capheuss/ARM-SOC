@@ -37,7 +37,7 @@ assign adr_o = (stb_o_buf) ? addressBus : 32'bz;
 assign we_o = (stb_o_buf) ? memoryWrite : 1'bz;
 
 //dat_o control
-assign dat_o = (stb_o_buf) ? dataBus : 32'bz;
+assign dat_o = (stb_o && we_o) ? dataBus : 32'bz;
 
 //stb_o control
 assign stb_o = stb_o_buf;
@@ -108,7 +108,7 @@ module SLAVE (
     input stb_i,
     input cyc_i,
 
-    output [31:0] dat_o,
+    output reg [31:0] dat_o,
     output tagn_o,
     output reg ack_o,
 
@@ -124,8 +124,7 @@ module SLAVE (
 );
 
 assign cmc_adr_o = (stb_i) ? {6'b0, adr_i} : 32'bz;
-assign cmc_data_o = (stb_i) ? dat_i : 32'bz;
-assign dat_o = (stb_i) ? cmc_data_i : 32'bz;
+assign cmc_data_o = (stb_i && we_i) ? dat_i : 32'bz;
 
 //set ack_o
 always @(negedge clk_i) begin
@@ -136,6 +135,16 @@ always @(negedge clk_i) begin
             ack_o <= 1'b1;
         end else if (!stb_i) begin
             ack_o <= 1'b0;
+        end
+    end
+end
+
+always @(negedge clk_i) begin
+    if (!rst_i) begin
+        dat_o <= 32'bz;
+    end else begin
+        if (transaction_done) begin
+            dat_o <= cmc_data_i;
         end
     end
 end
@@ -155,7 +164,9 @@ always @(negedge clk_i) begin
         end else if (cmd_serv) begin
             cmc_r_o <= 1'b0;
             cmc_w_o <= 1'b0;
-        end else if (!stb_i) begin
+        end 
+        
+        if (!stb_i) begin
             cmd_serv <= 1'b0;
         end
     end
