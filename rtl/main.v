@@ -240,13 +240,13 @@ begin
 		.m_dataBus(dataBus),
 
 		//Slave signals
-		.cmc_data_i(cmc_dataBus),
+		.cmc_data_i(slave_dataBus),
 		.cmc_data_ready(cmc_data_ready),
 
 		.cmc_adr_o(cmc_addressBus),
 		.cmc_r_o(cmc_read),
 		.cmc_w_o(cmc_write),
-		.cmc_data_o(slave_dataBus),
+		.cmc_data_o(cmc_dataBus),
 
 		.arm_pause(arm_pause)
 	);

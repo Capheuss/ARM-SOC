@@ -87,7 +87,7 @@ end
 
 always @(posedge clk_i) begin
     if (!rst_i) begin
-        dataBus_buf = 32'bz;
+        dataBus_buf <= 32'bz;
     end else begin
         if (ack_i) dataBus_buf <= dat_i;
     end
@@ -125,7 +125,7 @@ module SLAVE (
 
 assign cmc_adr_o = (stb_i) ? {6'b0, adr_i} : 32'bz;
 assign cmc_data_o = (stb_i) ? dat_i : 32'bz;
-assign dat_o = (ack_o) ? cmc_data_i : 32'bz;
+assign dat_o = (stb_i) ? cmc_data_i : 32'bz;
 
 //set ack_o
 always @(negedge clk_i) begin
