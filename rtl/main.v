@@ -253,7 +253,7 @@ begin
 	
     CacheMemoryController controller(
         .clk(clock),
-        .reset_b(clear_b),
+        .reset_b(reset),
         // Wishbone signals
         .addr(cmc_addressBus),      // Memory will be 0x000 to 0x7FFF
         .data(cmc_dataBus),
