@@ -1,5 +1,6 @@
 module L1Cache(
-    input wire clk,              
+    input wire clk,
+    input wire reset_b,           
     input wire [31:0] addr,      
     input wire rw,               // 0: read, 1: write
     input wire enable,        
@@ -38,24 +39,30 @@ module L1Cache(
     assign data_inout = (enable_sync && ~rw_sync) ? data_out : 32'hZZZZZZZZ;
 
     always @(posedge clk) begin
-        enable_sync <= enable;
-        rw_sync <= rw;
+        if ( ~reset_b ) begin
+            for (i = 0; i < NUM_SETS; i = i + 1) begin
+                valid_array[i] <= 0;
+            end
+        end else begin
+            enable_sync <= enable;
+            rw_sync <= rw;
 
-        if (enable) begin
-            if (rw) begin
-                // Write 
-                if (hit) begin
-                    data_array[index][word_offset] <= data_inout; // Write to cache line
+            if (enable) begin
+                if (rw) begin
+                    // Write 
+                    if (hit) begin
+                        data_array[index][word_offset] <= data_inout; // Write to cache line
+                    end else begin
+                        // On miss: Start filling the cache line
+                        data_array[index][word_offset] <= data_inout;
+                        tag_array[index] <= tag;
+                        valid_array[index] <= 1'b1; // once a cache line is written to, it is valid
+                    end
                 end else begin
-                    // On miss: Start filling the cache line
-                    data_array[index][word_offset] <= data_inout;
-                    tag_array[index] <= tag;
-                    valid_array[index] <= 1'b1; // once a cache line is written to, it is valid
-                end
-            end else begin
-                // Read 
-                if (hit) begin
-                    data_out <= data_array[index][word_offset]; // Read from cache line
+                    // Read 
+                    if (hit) begin
+                        data_out <= data_array[index][word_offset]; // Read from cache line
+                    end
                 end
             end
         end

@@ -195,6 +195,7 @@ begin
 	// Cache Controller signals
 	wire [31:0] l1_l2_mem_addr_out;
 	wire [31:0] l1_l2_mem_data_inout;
+	wire invalidate_caches;
 	wire l1_hit_in;
     wire l2_hit_in;
     wire l1_rw_out;
@@ -264,6 +265,7 @@ begin
         // Cache/Memory signals
         .l1_l2_mem_addr(l1_l2_mem_addr_out),
         .l1_l2_mem_data(l1_l2_mem_data_inout),
+		.invalidate_caches(invalidate_caches),
         // L1 signals
         .l1_hit(l1_hit_in),
         .l1_rw(l1_rw_out),
@@ -280,6 +282,7 @@ begin
     // 8B Cache lines
     L1Cache l1cache(
         .clk(clock),
+		.reset_b(~invalidate_caches & reset),
         .addr(l1_l2_mem_addr_out),
         .rw(l1_rw_out),
         .enable(l1_enable_out),
@@ -290,6 +293,7 @@ begin
     // 16B Cache lines
     L2Cache l2cache(
         .clk(clock),
+		.reset_b(~invalidate_caches & reset),
         .addr(l1_l2_mem_addr_out),
         .rw(l2_rw_out),
         .enable(l2_enable_out),

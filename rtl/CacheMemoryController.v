@@ -13,6 +13,7 @@ module CacheMemoryController (
     // Cache/Memory signals
     output reg [31:0] l1_l2_mem_addr,
     inout [31:0] l1_l2_mem_data,
+    output reg invalidate_caches,
     // L1 signals
     input l1_hit,
     output reg l1_rw,
@@ -44,11 +45,21 @@ module CacheMemoryController (
     reg [31:0] L1_MISS_COUNTER;
     reg [31:0] L2_HIT_COUNTER;
     reg [31:0] L2_MISS_COUNTER;
+    reg [31:0] CONTROLLER_CONFIG;
+    wire enable_perf_counters = CONTROLLER_CONFIG[0];
+    // Performance counters, read-only
     parameter MEM_ACCESS_COUNTER_ADDR = 32'h800;
     parameter L1_HIT_COUNTER_ADDR = 32'h804;
     parameter L1_MISS_COUNTER_ADDR = 32'h808;
     parameter L2_HIT_COUNTER_ADDR = 32'h80C;
     parameter L2_MISS_COUNTER_ADDR = 32'h810;
+    // Config Read/write
+    // Bit 0 - enable performance counters
+    // Bit 1 - invalidate all caches and reset counters, will automatically clear when set
+    `define CONTROLLER_CONFIG_EN_PERF_COUNTERS_MASK (32'b1)
+    `define CONTROLLER_CONFIG_INVALIDATE_RESET_MASK (32'b1 << 1)
+    `define CONTROLLER_CONFIG_WRITE_MASK (`CONTROLLER_CONFIG_EN_PERF_COUNTERS_MASK)
+    parameter CONTROLLER_CONFIG_ADDR = 32'h814;
     
     // State machine regs
     reg [3:0] STATE;
@@ -75,6 +86,7 @@ module CacheMemoryController (
             L1_MISS_COUNTER <= 32'd0;
             L2_HIT_COUNTER <= 32'd0;
             L2_MISS_COUNTER <= 32'd0;
+            CONTROLLER_CONFIG <= 32'b0;
             data_out <= 32'd0;
             transaction_done <= 1'b0;
             l1_l2_mem_addr <= 32'd0;
@@ -87,6 +99,7 @@ module CacheMemoryController (
             remaining_l1_writes <= 8'd0;
             remaining_l2_writes <= 8'd0;
             start_write_addr <= 32'b0;
+            invalidate_caches <= 1'b0;
         end else begin
             // Cache/Memory Controller State Machine
             case ( STATE )
@@ -94,6 +107,7 @@ module CacheMemoryController (
                 //      Wait for a read/write signal from WISHBONE
                 WAIT_FOR_WISHBONE_REQUEST: begin
                     transaction_done <= 1'b0;
+                    invalidate_caches <= 1'b0;
 
                     if ( read | write ) begin
                         STATE <= SET_ACCESS_ADDR;
@@ -115,7 +129,6 @@ module CacheMemoryController (
                         STATE <= HANDLE_MISSES_INIT;
                         
                         l1_l2_mem_addr <= addr_buffer;
-                        MEM_ACCESS_COUNTER <= MEM_ACCESS_COUNTER + 1'b1;
                     end else begin
                         // If accessing registers, immediately send data back to WISHBONE
                         STATE <= WAIT_FOR_WISHBONE_REQUEST;
@@ -126,20 +139,46 @@ module CacheMemoryController (
                         else if ( addr_buffer == L1_MISS_COUNTER_ADDR ) data_out <= L1_MISS_COUNTER;
                         else if ( addr_buffer == L2_HIT_COUNTER_ADDR ) data_out <= L2_HIT_COUNTER;
                         else if ( addr_buffer == L2_MISS_COUNTER_ADDR ) data_out <= L2_MISS_COUNTER;
+                        else if ( addr_buffer == CONTROLLER_CONFIG_ADDR ) begin
+                            if ( RW == 1'b1 ) begin
+                                // can only write to bit 0
+                                CONTROLLER_CONFIG <= data_buffer & `CONTROLLER_CONFIG_WRITE_MASK;
+
+                                // bit 1 invalidates caches
+                                if ( data_buffer & ` CONTROLLER_CONFIG_INVALIDATE_RESET_MASK ) begin
+                                    // invalidate caches and reset counters
+                                    invalidate_caches <= 1'b1;
+                                    MEM_ACCESS_COUNTER <= 32'b0;
+                                    L1_HIT_COUNTER <= 32'b0;
+                                    L1_MISS_COUNTER <= 32'b0;
+                                    L2_HIT_COUNTER <= 32'b0;
+                                    L2_MISS_COUNTER <= 32'b0;
+                                end
+                            end else if ( RW == 1'b0 ) begin
+                                data_out <= CONTROLLER_CONFIG;
+                            end
+                        end
+
                     end
                 end
 
                 HANDLE_MISSES_INIT: begin
+                    if ( enable_perf_counters ) MEM_ACCESS_COUNTER <= MEM_ACCESS_COUNTER + 1'b1;
                     if ( l1_hit ) begin
+                        if ( enable_perf_counters ) L1_HIT_COUNTER <= L1_HIT_COUNTER + 1'b1;
                         // do nothing, inclusive cache
                         STATE <= READ_WRITE_DATA_CACHE;
                     end else if ( l2_hit ) begin
+                        if ( enable_perf_counters ) L1_MISS_COUNTER <= L1_MISS_COUNTER + 1'b1;
+                        if ( enable_perf_counters ) L2_HIT_COUNTER <= L2_HIT_COUNTER + 1'b1;
                         // get data from L2 and fill L1 cache line
                         STATE <= HANDLE_MISSES_LOOP_READ;
                         remaining_l1_writes <= `L1_CACHELINE_WORDS_SIZE;
                         remaining_l2_writes <= 8'd0;
                         start_write_addr <= addr_buffer & (~`L1_OFFSET_MASK);
                     end else begin
+                        if ( enable_perf_counters ) L1_MISS_COUNTER <= L1_MISS_COUNTER + 1'b1;
+                        if ( enable_perf_counters ) L2_MISS_COUNTER <= L2_MISS_COUNTER + 1'b1;
                         // get data from MEM and fill L1 and L2 cache line
                         STATE <= HANDLE_MISSES_LOOP_READ;
                         remaining_l1_writes <= `L1_CACHELINE_WORDS_SIZE;
