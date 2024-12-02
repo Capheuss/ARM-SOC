@@ -7,7 +7,7 @@ module mem (
 
 `define memsize 2048 // 2KB 2^11 address spaces
 
-wire memoryIndex = addressBus >> 2;
+wire [29:0] memoryIndex = addressBus >> 2;
 
 reg [31:0] memory [0 : (`memsize >> 2) - 1]; //memory goes from 0 to 0x7FF
 reg [31:0] mem_data;
