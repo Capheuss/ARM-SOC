@@ -19,7 +19,9 @@ module MASTER (
     inout [31:0] dataBus
 );
 
-localparam mem_end = 26'h0007ff,
+// main memory from 0x000 - 0x7ff
+// cache controller regs from 0x800 - 0x817
+localparam mem_end = 26'h000817,
         mem_start = 26'h0;
 
 wire adr_valid = (addressBus >= mem_start) && (addressBus <= mem_end);
