@@ -1,14 +1,63 @@
-// Setup cache performance register addresses
-MOV R0, 100000000000 // MEM_ACCESS_COUNTER_ADDR
-MOV R1, 100000000100 // L1_HIT_COUNTER_ADDR
-MOV R2, 100000001000 // L1_MISS_COUNTER_ADDR
-MOV R3, 100000001100 // L2_HIT_COUNTER_ADDR
-MOV R4, 100000010000 // L2_MISS_COUNTER_ADDR
+# INVALIDATE CACHES, RESET COUNTERS AND ENABLE COUNTERS
+MOV R0, 000000000000
+MOV R1, 000000001011
+MOV R2, 000000000001
+MOV R3, 000000010100
+# R4 holds 0x800
+ADD R4, R0, R2 LSL R1
+# R4 holds 0x814
+ADD R12, R4, R3
+MOV R0, 000000000011
+STR R0, [R12]
 
-// Get cache performance measurements
-LDR R0, [R0]
-LDR R1, [R1]
-LDR R2, [R2]
-LDR R3, [R3]
-LDR R4, [R4]
+# BEGIN TEST PROGRAM
+# Do not use R12, reserved for controller config reg address
+# This is to avoid needing to use more instructions to disable the counters
+# and setup the address to access it (can result in more hits/misses)
+
+# TODO:
+# Begins at addr 0x020
+ADD R0, R0, R0
+ADD R0, R0, R0
+ADD R0, R0, R0
+ADD R0, R0, R0
+
+# END TEST PROGRAM
+# DISABLE COUNTERS, NOTE: R6 should be setup BEFORE the test program
+STR R6, [R12]
+
+# Setup cache performance register addresses
+# Reserving R8-R12 for these register addresses
+MOV R0, 000000000000
+MOV R1, 000000001011
+MOV R2, 000000000001
+MOV R3, 000000000100
+ADD R4, R0, R2 LSL R1
+# R4 holds 0x800
+# R7 = MEM_ACCESS_COUNTER_ADDR
+MOV R7, R4
+ADD R4, R4, R3
+# R8 = L1_HIT_COUNTER_ADDR
+MOV R7, R4
+ADD R4, R4, R3
+# R9 = L1_MISS_COUNTER_ADDR
+MOV R9, R4
+ADD R4, R4, R3
+# R10 = L2_HIT_COUNTER_ADDR
+MOV R10, R4
+ADD R4, R4, R3
+# R11 = L2_MISS_COUNTER_ADDR
+MOV R11, R4
+ADD R4, R4, R3
+# R12 = CONTROLLER_CONFIG_ADDR
+MOV R12, R4
+# Get performance data and place in R0-R5
+LDR R0, [R7]    # MEM_ACCESS_COUNTER_ADDR
+LDR R1, [R8]    # L1_HIT_COUNTER_ADDR
+LDR R2, [R9]    # L1_MISS_COUNTER_ADDR
+LDR R3, [R10]   # L2_HIT_COUNTER_ADDR
+LDR R4, [R11]   # L2_MISS_COUNTER_ADDR
+LDR R5, [R12]   # CONTROLLER_CONFIG_ADDR
+# END TEST PROGRAM
+
 END:
