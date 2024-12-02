@@ -213,14 +213,14 @@ begin
 		.phi_enable(phi_enable), 
 		.phi1(phi1), 
 		.phi2(phi2), 
-		.clear_o(reset), 
+		.clear_o(reset_b), 
 		.clk_o(clock)
 	);
 
 	arm ARM( 	
 		.phi1(phi1), 
 		.phi2(phi2),
-		.clear(reset),
+		.clear(reset_b),
 		.test(test),
 		.scanin(scanin),
 		.scanout(scanout),
@@ -232,7 +232,7 @@ begin
 
 	wbbi WBBI (	
 		.clk_i(clock),
-		.rst_i(reset),
+		.rst_i(reset_b),
 
 		//Master signals
 		.memoryRead(r),
@@ -254,7 +254,7 @@ begin
 	
     CacheMemoryController controller(
         .clk(clock),
-        .reset_b(reset),
+        .reset_b(reset_b),
         // Wishbone signals
         .addr(cmc_addressBus),      // Memory will be 0x000 to 0x7FFF
         .data(cmc_dataBus),
@@ -282,7 +282,7 @@ begin
     // 8B Cache lines
     L1Cache l1cache(
         .clk(clock),
-		.reset_b(~invalidate_caches & reset),
+		.reset_b(~invalidate_caches & reset_b),
         .addr(l1_l2_mem_addr_out),
         .rw(l1_rw_out),
         .enable(l1_enable_out),
@@ -293,7 +293,7 @@ begin
     // 16B Cache lines
     L2Cache l2cache(
         .clk(clock),
-		.reset_b(~invalidate_caches & reset),
+		.reset_b(~invalidate_caches & reset_b),
         .addr(l1_l2_mem_addr_out),
         .rw(l2_rw_out),
         .enable(l2_enable_out),
