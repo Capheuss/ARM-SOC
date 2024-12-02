@@ -7,3 +7,5 @@ rtl/.restartSimSession*
 rtl/simv
 rtl/inter.vpd
 rtl/ucli.key
+rtl/.nfs*
+images/mem.data
