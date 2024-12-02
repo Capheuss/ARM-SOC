@@ -1,30 +1,40 @@
 # INVALIDATE CACHES, RESET COUNTERS AND ENABLE COUNTERS
-MOV R0, 000000000000
-MOV R1, 000000001011
-MOV R2, 000000000001
-MOV R3, 000000010100
+MOV R0, 000000000000 # 0x00
+MOV R1, 000000001011 # 0x04
+MOV R2, 000000000001 # 0x08
+MOV R3, 000000010100 # 0x0C
 # R4 holds 0x800
-ADD R4, R0, R2 LSL R1
+ADD R4, R0, R2 LSL R1 # 0x10
 # R4 holds 0x814
-ADD R12, R4, R3
-MOV R0, 000000000011
-STR R0, [R12]
+ADD R12, R4, R3 # 0x14
+MOV R0, 000000000011 # 0x18
+# ENABLE COUNTERS
+STR R0, [R12] # 0x1C
+# Add non-memory instructions due to pipeline latency 
+# causing delay in memory access
+MOV R0, 000000000000 # 0x20
+MOV R0, 000000000000 # 0x24
+# NOW COUNTERS HAVE BEEN ENABLED
 
 # BEGIN TEST PROGRAM
 # Do not use R12, reserved for controller config reg address
 # This is to avoid needing to use more instructions to disable the counters
 # and setup the address to access it (can result in more hits/misses)
+#######################################################################
 
+# Begins at addr 0x028
+# All caches are initially invalid
 # TODO:
-# Begins at addr 0x020
-ADD R0, R0, R0
-ADD R0, R0, R0
-ADD R0, R0, R0
-ADD R0, R0, R0
 
+#######################################################################
 # END TEST PROGRAM
 # DISABLE COUNTERS, NOTE: R6 should be setup BEFORE the test program
 STR R6, [R12]
+MOV R0, 000000000000
+MOV R0, 000000000000
+# NOTE: The caches are not disabled until the memory request is completed
+# This means that the caches hits/misses can be off by +/- 3 due to these
+# pipeline latency of the above 3 instructions
 
 # Setup cache performance register addresses
 # Reserving R8-R12 for these register addresses
