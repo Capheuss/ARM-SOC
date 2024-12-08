@@ -1,4 +1,4 @@
-module L1Cache_2WayFIFO(
+module L1Cache(
     input wire clk,
     input wire reset_b,
     input wire [31:0] addr,

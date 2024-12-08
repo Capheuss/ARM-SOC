@@ -56,10 +56,8 @@ arm_dp.v
 arm.v
 
 main.v
-mem2.v
 
 //My files
-SSP.v
 FIFO.v
 TXRXL.v
 CMU.v

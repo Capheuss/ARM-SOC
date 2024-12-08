@@ -1,4 +1,4 @@
-module L2Cache_8WayLRU(
+module L2Cache(
     input wire clk,
     input wire reset_b,
     input wire [31:0] addr,
