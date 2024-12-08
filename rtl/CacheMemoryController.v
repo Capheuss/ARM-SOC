@@ -45,6 +45,7 @@ module CacheMemoryController (
     reg [31:0] L1_MISS_COUNTER;
     reg [31:0] L2_HIT_COUNTER;
     reg [31:0] L2_MISS_COUNTER;
+    reg [31:0] CYCLE_COUNTER;
     reg [31:0] CONTROLLER_CONFIG;
     wire enable_perf_counters = CONTROLLER_CONFIG[0];
     // Performance counters, read-only
@@ -53,6 +54,10 @@ module CacheMemoryController (
     parameter L1_MISS_COUNTER_ADDR = 32'h808;
     parameter L2_HIT_COUNTER_ADDR = 32'h80C;
     parameter L2_MISS_COUNTER_ADDR = 32'h810;
+    parameter CYCLE_COUNTER_ADDR = 32'h814;
+    `define L1_ACCESS_CYCLES 1
+    `define L2_ACCESS_CYCLES 10
+    `define MEM_ACCESS_CYCLES 100
     // Config Read/write
     // Bit 0 - enable performance counters
     // Bit 1 - invalidate all caches and reset counters, will automatically clear when set
@@ -86,6 +91,7 @@ module CacheMemoryController (
             L1_MISS_COUNTER <= 32'd0;
             L2_HIT_COUNTER <= 32'd0;
             L2_MISS_COUNTER <= 32'd0;
+            CYCLE_COUNTER <= 32'd0;
             CONTROLLER_CONFIG <= 32'b0;
             data_out <= 32'd0;
             transaction_done <= 1'b0;
@@ -139,6 +145,7 @@ module CacheMemoryController (
                         else if ( addr_buffer == L1_MISS_COUNTER_ADDR ) data_out <= L1_MISS_COUNTER;
                         else if ( addr_buffer == L2_HIT_COUNTER_ADDR ) data_out <= L2_HIT_COUNTER;
                         else if ( addr_buffer == L2_MISS_COUNTER_ADDR ) data_out <= L2_MISS_COUNTER;
+                        else if ( addr_buffer == CYCLE_COUNTER_ADDR ) data_out <= CYCLE_COUNTER;
                         else if ( addr_buffer == CONTROLLER_CONFIG_ADDR ) begin
                             if ( RW == 1'b1 ) begin
                                 // can only write to bit 0
@@ -153,6 +160,7 @@ module CacheMemoryController (
                                     L1_MISS_COUNTER <= 32'b0;
                                     L2_HIT_COUNTER <= 32'b0;
                                     L2_MISS_COUNTER <= 32'b0;
+                                    CYCLE_COUNTER <= 32'b0;
                                 end
                             end else if ( RW == 1'b0 ) begin
                                 data_out <= CONTROLLER_CONFIG;
@@ -166,11 +174,13 @@ module CacheMemoryController (
                     if ( enable_perf_counters ) MEM_ACCESS_COUNTER <= MEM_ACCESS_COUNTER + 1'b1;
                     if ( l1_hit ) begin
                         if ( enable_perf_counters ) L1_HIT_COUNTER <= L1_HIT_COUNTER + 1'b1;
+                        if ( enable_perf_counters ) CYCLE_COUNTER <= CYCLE_COUNTER + `L1_ACCESS_CYCLES;
                         // do nothing, inclusive cache
                         STATE <= READ_WRITE_DATA_CACHE;
                     end else if ( l2_hit ) begin
                         if ( enable_perf_counters ) L1_MISS_COUNTER <= L1_MISS_COUNTER + 1'b1;
                         if ( enable_perf_counters ) L2_HIT_COUNTER <= L2_HIT_COUNTER + 1'b1;
+                        if ( enable_perf_counters ) CYCLE_COUNTER <= CYCLE_COUNTER + `L2_ACCESS_CYCLES;
                         // get data from L2 and fill L1 cache line
                         STATE <= HANDLE_MISSES_LOOP_READ;
                         remaining_l1_writes <= `L1_CACHELINE_WORDS_SIZE;
@@ -179,6 +189,7 @@ module CacheMemoryController (
                     end else begin
                         if ( enable_perf_counters ) L1_MISS_COUNTER <= L1_MISS_COUNTER + 1'b1;
                         if ( enable_perf_counters ) L2_MISS_COUNTER <= L2_MISS_COUNTER + 1'b1;
+                        if ( enable_perf_counters ) CYCLE_COUNTER <= CYCLE_COUNTER + `MEM_ACCESS_CYCLES;
                         // get data from MEM and fill L1 and L2 cache line
                         STATE <= HANDLE_MISSES_LOOP_READ;
                         remaining_l1_writes <= `L1_CACHELINE_WORDS_SIZE;
