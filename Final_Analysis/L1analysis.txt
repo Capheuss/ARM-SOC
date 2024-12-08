@@ -1,0 +1,96 @@
+ 
+****************************************
+Report : area
+Design : L1Cache
+Version: T-2022.03-SP2
+Date   : Sun Dec  8 01:35:25 2024
+****************************************
+
+Library(s) Used:
+
+    gscl45nm (File: /home/ecelrc/students/myang3/vlsi1_24/lab3/gscl45nm.db)
+
+Number of ports:                          130
+Number of nets:                          2146
+Number of cells:                         2060
+Number of combinational cells:           1632
+Number of sequential cells:               426
+Number of macros/black boxes:               0
+Number of buf/inv:                        560
+Number of references:                      18
+
+Combinational area:               4028.940466
+Buf/Inv area:                     1176.065792
+Noncombinational area:            3263.512131
+Macro/Black Box area:                0.000000
+Net Interconnect area:      undefined  (No wire load specified)
+
+Total cell area:                  7292.452597
+Total area:                 undefined
+ 
+****************************************
+Report : timing
+        -path full
+        -delay max
+        -max_paths 1
+        -sort_by group
+Design : L1Cache
+Version: T-2022.03-SP2
+Date   : Sun Dec  8 01:35:33 2024
+****************************************
+
+Operating Conditions: typical   Library: gscl45nm
+Wire Load Model Mode: top
+
+  Startpoint: tag_array_reg[1][23]
+              (rising edge-triggered flip-flop clocked by CLK)
+  Endpoint: data_out_reg[1]
+            (rising edge-triggered flip-flop clocked by CLK)
+  Path Group: CLK
+  Path Type: max
+
+  Point                                    Incr       Path
+  -----------------------------------------------------------
+  clock CLK (rise edge)                    0.00       0.00
+  clock network delay (ideal)              0.00       0.00
+  tag_array_reg[1][23]/CLK (DFFPOSX1)      0.00       0.00 r
+  tag_array_reg[1][23]/Q (DFFPOSX1)        0.11       0.11 f
+  U20332/Y (AOI22X1)                       0.05       0.16 r
+  U20333/Y (NAND2X1)                       0.02       0.18 f
+  eq_38/A[23] (L1Cache_DW01_cmp6_0)        0.00       0.18 f
+  eq_38/U64/Y (INVX1)                      0.01       0.19 r
+  eq_38/U1/Y (XOR2X1)                      0.03       0.22 f
+  eq_38/U119/Y (NAND3X1)                   0.03       0.25 r
+  eq_38/U53/Y (BUFX2)                      0.03       0.29 r
+  eq_38/U41/Y (OR2X2)                      0.04       0.33 r
+  eq_38/U42/Y (INVX1)                      0.01       0.34 f
+  eq_38/U51/Y (AND2X2)                     0.04       0.38 f
+  eq_38/U36/Y (AND2X2)                     0.03       0.41 f
+  eq_38/EQ (L1Cache_DW01_cmp6_0)           0.00       0.41 f
+  U20070/Y (AND2X2)                        0.04       0.45 f
+  U20145/Y (INVX1)                         0.00       0.45 r
+  U20102/Y (OR2X2)                         0.04       0.49 r
+  U20072/Y (NOR3X1)                        0.03       0.51 f
+  U20066/Y (AND2X2)                        0.04       0.56 f
+  U20067/Y (AND2X2)                        0.04       0.60 f
+  U20169/Y (INVX8)                         0.02       0.62 r
+  U20168/Y (INVX8)                         0.03       0.64 f
+  U20576/Y (AOI22X1)                       0.04       0.68 r
+  U20577/Y (NAND2X1)                       0.02       0.70 f
+  U20582/Y (OR2X2)                         0.04       0.74 f
+  data_out_reg[1]/D (DFFPOSX1)             0.00       0.74 f
+  data arrival time                                   0.74
+
+  clock CLK (rise edge)                    0.80       0.80
+  clock network delay (ideal)              0.00       0.80
+  data_out_reg[1]/CLK (DFFPOSX1)           0.00       0.80 r
+  library setup time                      -0.06       0.74
+  data required time                                  0.74
+  -----------------------------------------------------------
+  data required time                                  0.74
+  data arrival time                                  -0.74
+  -----------------------------------------------------------
+  slack (MET)                                         0.00
+
+
+1

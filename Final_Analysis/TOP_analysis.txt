@@ -1,0 +1,167 @@
+ 
+****************************************
+Report : area
+Design : TOP
+Version: T-2022.03-SP2
+Date   : Sun Dec  8 02:56:23 2024
+****************************************
+
+Library(s) Used:
+
+    gscl45nm (File: /home/ecelrc/students/myang3/vlsi1_24/lab3/gscl45nm.db)
+
+Number of ports:                         1758
+Number of nets:                        127617
+Number of cells:                       126141
+Number of combinational cells:         103434
+Number of sequential cells:             22678
+Number of macros/black boxes:               0
+Number of buf/inv:                      35180
+Number of references:                       8
+
+Combinational area:             248376.553896
+Buf/Inv area:                    80053.663197
+Noncombinational area:          179436.381751
+Macro/Black Box area:                0.000000
+Net Interconnect area:      undefined  (No wire load specified)
+
+Total cell area:                427812.935647
+Total area:                 undefined
+ 
+****************************************
+Report : timing
+        -path full
+        -delay max
+        -max_paths 1
+        -sort_by group
+Design : TOP
+Version: T-2022.03-SP2
+Date   : Sun Dec  8 02:56:37 2024
+****************************************
+
+ # A fanout number of 1000 was used for high fanout net computations.
+
+Operating Conditions: typical   Library: gscl45nm
+Wire Load Model Mode: top
+
+  Startpoint: controller/l1_l2_mem_addr_reg[4]
+              (rising edge-triggered flip-flop clocked by CLK)
+  Endpoint: l2cache/data_array_reg[1][1][1][0]
+            (rising edge-triggered flip-flop clocked by CLK)
+  Path Group: CLK
+  Path Type: max
+
+  Point                                                   Incr       Path
+  --------------------------------------------------------------------------
+  clock CLK (rise edge)                                   0.00       0.00
+  clock network delay (ideal)                             0.00       0.00
+  controller/l1_l2_mem_addr_reg[4]/CLK (DFFPOSX1)         0.00 #     0.00 r
+  controller/l1_l2_mem_addr_reg[4]/Q (DFFPOSX1)           0.11       0.11 r
+  controller/l1_l2_mem_addr[4] (CacheMemoryController)
+                                                          0.00       0.11 r
+  l2cache/addr[4] (L2Cache)                               0.00       0.11 r
+  l2cache/U1461/Y (INVX1)                                 0.04       0.15 f
+  l2cache/U3029/Y (NAND2X1)                               0.03       0.17 r
+  l2cache/U3030/Y (INVX2)                                 0.03       0.20 f
+  l2cache/U1682/Y (INVX8)                                 0.02       0.22 r
+  l2cache/U1681/Y (INVX8)                                 0.03       0.25 f
+  l2cache/U947/Y (INVX4)                                  0.02       0.27 r
+  l2cache/U1683/Y (INVX8)                                 0.03       0.30 f
+  l2cache/U3912/Y (AOI22X1)                               0.04       0.33 r
+  l2cache/U3913/Y (NAND2X1)                               0.03       0.36 f
+  l2cache/eq_45_G8/A[5] (L2Cache_DW01_cmp6_8)             0.00       0.36 f
+  l2cache/eq_45_G8/U9/Y (XNOR2X1)                         0.05       0.41 r
+  l2cache/eq_45_G8/U12/Y (NAND3X1)                        0.02       0.43 f
+  l2cache/eq_45_G8/U17/Y (NOR2X1)                         0.03       0.47 r
+  l2cache/eq_45_G8/U18/Y (NAND3X1)                        0.01       0.48 f
+  l2cache/eq_45_G8/U37/Y (NOR2X1)                         0.03       0.51 r
+  l2cache/eq_45_G8/EQ (L2Cache_DW01_cmp6_8)               0.00       0.51 r
+  l2cache/U491/Y (OAI21X1)                                0.02       0.53 f
+  l2cache/U1368/Y (INVX1)                                 0.01       0.54 r
+  l2cache/U113/Y (INVX4)                                  0.03       0.56 f
+  l2cache/U3086/Y (NAND3X1)                               0.04       0.60 r
+  l2cache/U899/Y (NOR3X1)                                 0.03       0.64 f
+  l2cache/U3092/Y (NAND3X1)                               0.05       0.68 r
+  l2cache/U1401/Y (INVX2)                                 0.02       0.71 f
+  l2cache/U795/Y (NAND3X1)                                0.04       0.75 r
+  l2cache/U3094/Y (INVX2)                                 0.03       0.77 f
+  l2cache/U1189/Y (AND2X2)                                0.05       0.83 f
+  l2cache/U4727/Y (NAND2X1)                               0.03       0.85 r
+  l2cache/U5027/Y (OAI21X1)                               0.03       0.88 f
+  l2cache/U23/Y (AND2X2)                                  0.06       0.94 f
+  l2cache/U2800/Y (INVX8)                                 0.03       0.97 r
+  l2cache/U2797/Y (INVX8)                                 0.03       0.99 f
+  l2cache/U6244/Y (NAND2X1)                               0.03       1.02 r
+  l2cache/U6243/Y (OAI21X1)                               0.02       1.04 f
+  l2cache/data_array_reg[1][1][1][0]/D (DFFPOSX1)         0.00       1.04 f
+  data arrival time                                                  1.04
+
+  clock CLK (rise edge)                                   1.10       1.10
+  clock network delay (ideal)                             0.00       1.10
+  l2cache/data_array_reg[1][1][1][0]/CLK (DFFPOSX1)       0.00       1.10 r
+  library setup time                                     -0.06       1.04
+  data required time                                                 1.04
+  --------------------------------------------------------------------------
+  data required time                                                 1.04
+  data arrival time                                                 -1.04
+  --------------------------------------------------------------------------
+  slack (MET)                                                        0.00
+
+
+Loading db file '/home/ecelrc/students/myang3/vlsi1_24/lab3/gscl45nm.db'
+Information: Propagating switching activity (low effort zero delay simulation). (PWR-6)
+Warning: Design has unannotated primary inputs. (PWR-414)
+Warning: Design has unannotated sequential cell outputs. (PWR-415)
+ 
+****************************************
+Report : power
+        -analysis_effort low
+Design : TOP
+Version: T-2022.03-SP2
+Date   : Sun Dec  8 02:56:57 2024
+****************************************
+
+
+Library(s) Used:
+
+    gscl45nm (File: /home/ecelrc/students/myang3/vlsi1_24/lab3/gscl45nm.db)
+
+
+Operating Conditions: typical   Library: gscl45nm
+Wire Load Model Mode: top
+
+
+Global Operating Voltage = 1.1  
+Power-specific unit information :
+    Voltage Units = 1V
+    Capacitance Units = 1.000000pf
+    Time Units = 1ns
+    Dynamic Power Units = 1mW    (derived from V,C,T units)
+    Leakage Power Units = 1nW
+
+
+Attributes
+----------
+i - Including register clock pin internal power
+
+
+  Cell Internal Power  = 285.3183 mW  (100%)
+  Net Switching Power  = 175.5285 uW    (0%)
+                         ---------
+Total Dynamic Power    = 285.4938 mW  (100%)
+
+Cell Leakage Power     =   2.0569 mW
+
+
+                 Internal         Switching           Leakage            Total
+Power Group      Power            Power               Power              Power   (   %    )  Attrs
+--------------------------------------------------------------------------------------------------
+io_pad             0.0000            0.0000            0.0000            0.0000  (   0.00%)
+memory             0.0000            0.0000            0.0000            0.0000  (   0.00%)
+black_box          0.0000            0.0000            0.0000            0.0000  (   0.00%)
+clock_network    285.2553            0.0000            0.0000            0.0000  (   0.00%)  i
+register       1.2115e-02        5.2009e-03        1.2274e+06          286.4999  (  99.63%)
+sequential         0.0000            0.0000            0.0000            0.0000  (   0.00%)
+combinational  7.7630e-02            0.1703        8.2946e+05            1.0774  (   0.37%)
+--------------------------------------------------------------------------------------------------
+Total            285.3451 mW         0.1755 mW     2.0569e+06 nW       287.5773 mW
