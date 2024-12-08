@@ -67,10 +67,10 @@ module L2Cache(
         begin
             for (w = 0; w < NUM_WAYS; w = w + 1) begin
                 if (lru_array[set][w] < lru_array[set][accessed_way]) begin
-                    lru_array[set][w] = lru_array[set][w] + 1;
+                    lru_array[set][w] <= lru_array[set][w] + 1;
                 end
             end
-            lru_array[set][accessed_way] = 0;
+            lru_array[set][accessed_way] <= 0;
         end
     endtask
 

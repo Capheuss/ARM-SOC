@@ -11,14 +11,12 @@ input memwrite;
 output phi1;
 output phi2;
 
-
-
 // shared signals
 	wire clk, reset_b;
 
 	// ARM / WISHBONE signals
 	wire [31:0] cmc_dataBus, dataBus_slave, cmc_addressBus;
-	wire cmc_read, cmc_write, arm_pause;
+	wire cmc_read, cmc_write, arm_pause, cmc_data_ready;
 
 	// Cache Controller signals
 	wire [31:0] l1_l2_mem_addr_out;
@@ -36,7 +34,7 @@ output phi2;
 	wire phi_enable = ~arm_pause;
 
 	cmu CMU (	
-		.clk_i(clk), 
+		.clk_i(clock), 
 		.clear_i(clear), 
 		.phi_enable(phi_enable), 
 		.phi1(phi1), 
