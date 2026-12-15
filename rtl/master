@@ -61,6 +61,7 @@ main.v
 //My files
 FIFO.v
 TXRXL.v
+SSP.v
 CMU.v
 WBBI.v
 L1Cache.v

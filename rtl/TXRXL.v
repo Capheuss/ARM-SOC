@@ -230,7 +230,7 @@ always @(posedge SSPCLKIN) begin
             end
 
             RxBit5: begin
-                temp_buf <= {temp_buf[6:0], SSPRXD};;
+                temp_buf <= {temp_buf[6:0], SSPRXD};
                 currstate <= RxBit4;
                 bitCnt <= bitCnt + 1;
             end

@@ -205,7 +205,15 @@ begin
     wire mem_rw_out;
     wire mem_enable_out;
 
-	assign phi_enable = ~arm_pause;
+	// SSP signals
+	wire ssp_sel, ssp_w;
+	wire [7:0] ssp_wdata, ssp_rdata;
+	wire [1:0] ssp_intr;	// [1] TX FIFO full, [0] RX FIFO full
+	wire ssp_clk, ssp_fss, ssp_d, ssp_oe_b;
+
+	// Freeze the ARM core while a bus transaction is pending or the SSP
+	// transmit FIFO is full
+	assign phi_enable = ~arm_pause & ~ssp_intr[1];
 
 	cmu CMU (	
 		.clk_i(clk), 
@@ -249,7 +257,34 @@ begin
 		.cmc_w_o(cmc_write),
 		.cmc_data_o(cmc_dataBus),
 
-		.arm_pause(arm_pause)
+		.arm_pause(arm_pause),
+
+		// SSP signals
+		.ssp_rdata_i(ssp_rdata),
+		.ssp_tx_full(ssp_intr[1]),
+		.ssp_sel_o(ssp_sel),
+		.ssp_w_o(ssp_w),
+		.ssp_wdata_o(ssp_wdata)
+	);
+
+	// SSP: serial outputs are looped back to its own inputs
+	ssp SSP (
+		.PCLK(clock),
+		.CLEAR_B(reset_b),
+		.SSPCLKIN(ssp_clk),
+		.PSEL(ssp_sel),
+		.PWRITE(ssp_w),
+		.SSPFSSIN(ssp_fss),
+		.SSPRXD(ssp_d),
+		.PWDATA(ssp_wdata),
+
+		.SSPCLKOUT(ssp_clk),
+		.SSPFSSOUT(ssp_fss),
+		.SSPTXD(ssp_d),
+		.SSPOE_B(ssp_oe_b),
+		.SSPTXINTR(ssp_intr[1]),
+		.SSPRXINTR(ssp_intr[0]),
+		.PRDATA(ssp_rdata)
 	);
 	
     CacheMemoryController controller(

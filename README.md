@@ -39,12 +39,12 @@ We wrote the design in Verilog, verified it in simulation with ARM assembly test
 ## Architecture
 
 ### Clock Management Unit — `rtl/CMU.v`
-The CMU generates the two-phase, non-overlapping clocks (`phi1` and `phi2`) that the ARM core needs, using a single system clock. It can freeze both phases through `phi_enable`. This lets the Wishbone interface pause the processor while a memory transaction is in flight.
+The CMU generates the two-phase, non-overlapping clocks (`phi1` and `phi2`) that the ARM core needs, using a single system clock. It can freeze both phases through `phi_enable`. This lets the Wishbone interface pause the processor while a bus transaction is in flight, and the SSP pause it while its transmit FIFO is full (`SSPTXINTR`).
 
 ### Wishbone Bus Interface (WBBI) — `rtl/WBBI.v`
 WBBI bridges the ARM core's memory bus to a Wishbone-style bus.
-- **Master:** turns the ARM's `memoryRead`/`memoryWrite`/`addressBus`/`dataBus` signals into Wishbone `cyc`/`stb`/`we`/`adr`/`dat` cycles. It only issues a request when the address falls in the valid range (`0x000`–`0x81B`).
-- **Slave:** forwards each request to the cache/memory controller and returns `ack` once the controller signals `transaction_done`.
+- **Master:** turns the ARM's `memoryRead`/`memoryWrite`/`addressBus`/`dataBus` signals into Wishbone `cyc`/`stb`/`we`/`adr`/`dat` cycles. It only issues a request for memory and controller addresses (`0x000`–`0x81B`) or the SSP (`0x10000` transmit, `0x10001` receive).
+- **Slave:** forwards memory and controller requests to the cache/memory controller and returns `ack` once it signals `transaction_done`. SSP requests go to the SSP instead: the slave raises `PSEL` for exactly one clock (the FIFOs push or pop on every edge it is high), writes only the low byte, and returns reads zero-padded to 32 bits. A write to a full transmit FIFO waits until there is room.
 - It asserts `arm_pause` to stall the core until the transaction completes.
 
 ### Cache/Memory Controller — `rtl/CacheMemoryController.v`
@@ -91,6 +91,8 @@ The SSP gives the SoC a serial communication port. It is modeled on ARM's PrimeC
 - **Transmit/receive logic** (`TXRXL.v`): serializes bytes from the transmit FIFO onto `SSPTXD`. It generates the serial clock (`SSPCLKOUT`) and frame-sync pulse (`SSPFSSOUT`) and controls the output enable (`SSPOE_B`). On the receive side it samples `SSPRXD` using `SSPCLKIN`/`SSPFSSIN` and pushes complete bytes into the receive FIFO.
 - **Top level** (`SSP.v`): connects the two and starts a transmission whenever the transmit FIFO is not empty.
 
+The SSP is a Wishbone slave at `0x10000` (write: transmit FIFO) and `0x10001` (read: receive FIFO), following the course's lab 3b interface. In `main.v` its serial outputs are looped back to its inputs, so bytes written to it come back in the receive FIFO.
+
 ---
 
 ## Verification
@@ -103,6 +105,7 @@ Test benches in `rtl/` exercise the controller on its own and with caches and me
 The full-system test environment is `rtl/main.v`. It runs ARM assembly programs from `images/` on the core, through the bus and cache hierarchy:
 - `simple_instruction_test.asm` — basic instruction and memory test
 - `test_perf_1_stride4.asm`, `test_perf_2_stride8.asm`, `test_perf_3_stride16.asm` — memory-access patterns with strides of 4, 8 and 16 bytes. Each one enables the performance counters and then measures L1/L2 hit and miss behavior and the cycle count.
+- `test_ssp_loopback.asm` — writes `0x41`–`0x44` to the SSP, waits, and reads them back through the loopback into R0–R3.
 - `test_template.asm` — template for new tests. It invalidates the caches, then resets and enables the counters.
 
 `images/asm_arm` assembles a `.asm` program and prints the hex image, which `memoryFile.v` loads from `images/mem.data`.
@@ -142,7 +145,7 @@ Synopsys Design Compiler, `gscl45nm` library, 1.1 ns clock. All designs met timi
 
 The full SoC's total power was reported at about **287.6 mW**.
 
-`FinalProject_TOP.v` is the synthesized gate-level netlist of the full SoC, used for APR. `DVE_FIles/` contains the RTL snapshot and Design Compiler logs used for the timing and APR runs.
+`FinalProject_TOP.v` is the synthesized gate-level netlist of the full SoC, used for APR. `DVE_FIles/` contains the RTL snapshot and Design Compiler logs used for the timing and APR runs. Both predate the SSP being connected to the bus, so they do not include it.
 
 ---
 
