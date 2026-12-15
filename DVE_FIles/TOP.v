@@ -1,4 +1,5 @@
-module TOP (clear,clock,armadr,dataBus,memread,memwrite,phi1,phi2);
+module TOP (clear,clock,armadr,dataBus,memread,memwrite,phi1,phi2,
+            SSPCLKIN,SSPFSSIN,SSPRXD,SSPCLKOUT,SSPFSSOUT,SSPTXD,SSPOE_B);
 
 input clear;
 input clock;
@@ -10,6 +11,15 @@ input memwrite;
 
 output phi1;
 output phi2;
+
+// SSP serial pins
+input SSPCLKIN;
+input SSPFSSIN;
+input SSPRXD;
+output SSPCLKOUT;
+output SSPFSSOUT;
+output SSPTXD;
+output SSPOE_B;
 
 // shared signals
 	wire clk, reset_b;
@@ -31,7 +41,14 @@ output phi2;
     wire mem_rw_out;
     wire mem_enable_out;
 
-	wire phi_enable = ~arm_pause;
+	// SSP signals
+	wire ssp_sel, ssp_w;
+	wire [7:0] ssp_wdata, ssp_rdata;
+	wire [1:0] ssp_intr;	// [1] TX FIFO full, [0] RX FIFO full
+
+	// Freeze the ARM core while a bus transaction is pending or the SSP
+	// transmit FIFO is full
+	wire phi_enable = ~arm_pause & ~ssp_intr[1];
 
 	cmu CMU (	
 		.clk_i(clock), 
@@ -62,7 +79,33 @@ output phi2;
 		.cmc_w_o(cmc_write),
 		.cmc_data_o(cmc_dataBus),
 
-		.arm_pause(arm_pause)
+		.arm_pause(arm_pause),
+
+		// SSP signals
+		.ssp_rdata_i(ssp_rdata),
+		.ssp_tx_full(ssp_intr[1]),
+		.ssp_sel_o(ssp_sel),
+		.ssp_w_o(ssp_w),
+		.ssp_wdata_o(ssp_wdata)
+	);
+
+	ssp SSP (
+		.PCLK(clk),
+		.CLEAR_B(reset_b),
+		.SSPCLKIN(SSPCLKIN),
+		.PSEL(ssp_sel),
+		.PWRITE(ssp_w),
+		.SSPFSSIN(SSPFSSIN),
+		.SSPRXD(SSPRXD),
+		.PWDATA(ssp_wdata),
+
+		.SSPCLKOUT(SSPCLKOUT),
+		.SSPFSSOUT(SSPFSSOUT),
+		.SSPTXD(SSPTXD),
+		.SSPOE_B(SSPOE_B),
+		.SSPTXINTR(ssp_intr[1]),
+		.SSPRXINTR(ssp_intr[0]),
+		.PRDATA(ssp_rdata)
 	);
 	
     CacheMemoryController controller(

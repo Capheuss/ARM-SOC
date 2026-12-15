@@ -145,7 +145,7 @@ Synopsys Design Compiler, `gscl45nm` library, 1.1 ns clock. All designs met timi
 
 The full SoC's total power was reported at about **287.6 mW**.
 
-`FinalProject_TOP.v` is the synthesized gate-level netlist of the full SoC, used for APR. `DVE_FIles/` contains the RTL snapshot and Design Compiler logs used for the timing and APR runs. Both predate the SSP being connected to the bus, so they do not include it.
+`FinalProject_TOP.v` is the synthesized gate-level netlist of the full SoC, used for APR. `DVE_FIles/` contains the RTL snapshot and Design Compiler logs used for the timing and APR runs. The synthesis top, `DVE_FIles/TOP.v`, now includes the SSP, but the netlist and the numbers above predate that change and have not been regenerated yet.
 
 ---
 
