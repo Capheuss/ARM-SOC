@@ -22,13 +22,14 @@ We wrote the design in Verilog, verified it in simulation with ARM assembly test
 ┌──────┴──────┐    arm_pause      │                  │                   │       │        │
 │  CMU        │ <──────────────── │                  │                   v       v        v
 │  (clocks)   │                   └────────┬─────────┘               ┌──────┐┌──────┐┌────────┐
-└─────────────┘                            │                         │ L1 $ ││ L2 $ ││ Memory │
-                                           │                         └──────┘└──────┘└────────┘
-                                           │ Wishbone
-                                           v
-                                  ┌──────────────────┐
-                                  │  SSP             │
-                                  │  TX/RX FIFOs +   │ <──> SSPTXD / SSPRXD / SSPCLK / SSPFSS
+└──────^──────┘                            │                         │ L1 $ ││ L2 $ ││ Memory │
+       │                                   │                         └──────┘└──────┘└────────┘
+       │ ssp_intr[1:0]                     │ ssp_sel -> PSEL, ssp_w -> PWRITE
+       │ (TX FIFO full                     │ data[7:0] <-> PWDATA / PRDATA
+       │  stalls ARM)                      v (TX 0x10000, RX 0x10001)
+       │                          ┌──────────────────┐
+       │                          │  SSP             │
+       └──────────────────────────┤  TX/RX FIFOs +   │ <──> SSPTXD / SSPRXD / SSPCLK / SSPFSS
                                   │  serial TX/RX    │
                                   └──────────────────┘
 ```
