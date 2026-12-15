@@ -6,7 +6,10 @@
 
 ## Overview
 
-This project builds a small system-on-chip around the course's pipelined ARM processor core. The ARM core talks to memory through a **Wishbone bus interface**. Behind the bus, a **cache/memory controller** manages a two-level cache hierarchy (L1 and L2) and main memory. The repository also includes an **SSP (Synchronous Serial Port)** peripheral with transmit/receive FIFOs.
+This project builds a small system-on-chip around the course's pipelined ARM processor core. The SoC has three main parts:
+- a **Wishbone bus interface** that connects the ARM core to the rest of the system
+- a **cache/memory controller** that manages a two-level cache hierarchy (L1 and L2) and main memory
+- an **SSP (Synchronous Serial Port)** peripheral for serial communication, with transmit and receive FIFOs
 
 We wrote the design in Verilog, verified it in simulation with ARM assembly test programs, and synthesized it with Synopsys Design Compiler on the 45 nm `gscl45nm` standard-cell library. The synthesized netlist was then prepared for automatic place-and-route (APR).
 
@@ -21,6 +24,9 @@ We wrote the design in Verilog, verified it in simulation with ARM assembly test
  │ (clocks)  │  a memory transaction is in flight                    ┌───────┐┌───────┐┌────────┐
  └───────────┘                                                       │  L1 $ ││  L2 $ ││ Memory │
                                                                      └───────┘└───────┘└────────┘
+ ┌──────────────────────────────────────────────┐
+ │  SSP: TX/RX FIFOs + serial TX/RX logic       │ ◀──▶ SSPTXD / SSPRXD / SSPCLK / SSPFSS
+ └──────────────────────────────────────────────┘
 ```
 
 ---
@@ -32,7 +38,7 @@ The CMU generates the two-phase, non-overlapping clocks (`phi1` and `phi2`) that
 
 ### Wishbone Bus Interface (WBBI) — `rtl/WBBI.v`
 WBBI bridges the ARM core's memory bus to a Wishbone-style bus.
-- **Master:** turns the ARM's `memoryRead`/`memoryWrite`/`addressBus`/`dataBus` signals into Wishbone `cyc`/`stb`/`we`/`adr`/`dat` cycles. It only issues a request when the address falls in the valid range (`0x000`–`0x817`).
+- **Master:** turns the ARM's `memoryRead`/`memoryWrite`/`addressBus`/`dataBus` signals into Wishbone `cyc`/`stb`/`we`/`adr`/`dat` cycles. It only issues a request when the address falls in the valid range (`0x000`–`0x81B`).
 - **Slave:** forwards each request to the cache/memory controller and returns `ack` once the controller signals `transaction_done`.
 - It asserts `arm_pause` to stall the core until the transaction completes.
 
@@ -50,9 +56,12 @@ A state machine (wait for request → set access address → handle misses → r
 | `0x808` | L1 miss counter | R |
 | `0x80C` | L2 hit counter | R |
 | `0x810` | L2 miss counter | R |
-| `0x814` | Cycle counter / controller config | R / W |
+| `0x814` | Controller config | R / W |
+| `0x818` | Cycle counter | R |
 
 Config bit 0 enables the counters. Writing bit 1 invalidates both caches and resets the counters; that bit clears itself. The cycle counter models the latency of each access: 1 cycle for L1, 10 for L2 and 100 for memory.
+
+The Wishbone interface accepts addresses `0x000`–`0x81B`: main memory plus the controller registers.
 
 ### Caches — `rtl/L1Cache*.v`, `rtl/L2*Cache*.v`
 We implemented and compared several cache organizations:
@@ -72,7 +81,10 @@ The top-level SoC uses `L1Cache.v` and `L2Cache.v`. The other variants share the
 This is a 2 KB synchronous memory model for addresses `0x000`–`0x7FF`. It is loaded from the assembled test program (`images/mem.data`).
 
 ### SSP Peripheral — `rtl/SSP.v`, `rtl/TXRXL.v`, `rtl/FIFO.v`
-The SSP is a synchronous serial port with a PrimeCell-style interface (`PSEL`, `PWRITE`, `PWDATA`, `PRDATA`). It has 4-entry transmit and receive FIFOs, transmit/receive logic with frame-sync and serial clock generation, and TX/RX interrupt outputs. The SSP is not instantiated in `main.v`.
+The SSP gives the SoC a serial communication port. It is modeled on ARM's PrimeCell SSP and uses a matching peripheral-bus interface (`PSEL`, `PWRITE`, `PWDATA`, `PRDATA`):
+- **Transmit and receive FIFOs** (`FIFO.v`): four 8-bit entries each. The transmit FIFO raises `SSPTXINTR` when it is full and the receive FIFO raises `SSPRXINTR` when it is full, so software knows when to stop writing or start reading.
+- **Transmit/receive logic** (`TXRXL.v`): serializes bytes from the transmit FIFO onto `SSPTXD`. It generates the serial clock (`SSPCLKOUT`) and frame-sync pulse (`SSPFSSOUT`) and controls the output enable (`SSPOE_B`). On the receive side it samples `SSPRXD` using `SSPCLKIN`/`SSPFSSIN` and pushes complete bytes into the receive FIFO.
+- **Top level** (`SSP.v`): connects the two and starts a transmission whenever the transmit FIFO is not empty.
 
 ---
 

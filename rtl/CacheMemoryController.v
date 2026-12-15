@@ -54,7 +54,7 @@ module CacheMemoryController (
     parameter L1_MISS_COUNTER_ADDR = 32'h808;
     parameter L2_HIT_COUNTER_ADDR = 32'h80C;
     parameter L2_MISS_COUNTER_ADDR = 32'h810;
-    parameter CYCLE_COUNTER_ADDR = 32'h814;
+    parameter CYCLE_COUNTER_ADDR = 32'h818;
     `define L1_ACCESS_CYCLES 1
     `define L2_ACCESS_CYCLES 10
     `define MEM_ACCESS_CYCLES 100

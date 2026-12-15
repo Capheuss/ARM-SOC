@@ -20,8 +20,8 @@ module MASTER (
 );
 
 // main memory from 0x000 - 0x7ff
-// cache controller regs from 0x800 - 0x817
-localparam mem_end = 26'h000817,
+// cache controller regs from 0x800 - 0x81B
+localparam mem_end = 26'h00081B,
         mem_start = 26'h0;
 
 wire adr_valid = (addressBus >= mem_start) && (addressBus <= mem_end);
