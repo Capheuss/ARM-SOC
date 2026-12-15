@@ -100,9 +100,23 @@ The full-system test environment is `rtl/main.v`. It runs ARM assembly programs 
 - `test_perf_1_stride4.asm`, `test_perf_2_stride8.asm`, `test_perf_3_stride16.asm` — memory-access patterns with strides of 4, 8 and 16 bytes. Each one enables the performance counters and then measures L1/L2 hit and miss behavior.
 - `test_template.asm` — template for new tests. It invalidates the caches, then resets and enables the counters.
 
-`images/asm_arm` assembles a `.asm` program into `mem.data`.
+`images/asm_arm` assembles a `.asm` program and prints the hex image, which `memoryFile.v` loads from `images/mem.data`.
 
-> **Note:** the ARM core's RTL was provided by the course. It is not stored in this repository. `rtl/src.ex` creates symlinks to it from the course directory on the UT ECE servers.
+### ARM core — `rtl/arm_core/`
+The pipelined ARM core (datapath, control, register file, ALU, shifter, and the `models2/` cell library it is built from) was provided by the course; the file headers credit David Van Campenhout. It is kept separate from the team's RTL in `rtl/arm_core/`. `main.v` takes `test.config`, `signal.defs` and `signals2.defs` from there through `+incdir+arm_core` in `rtl/master`.
+
+### How to run
+```bash
+cd images && ./asm_arm test_perf_1_stride4.asm > mem.data
+cd ../rtl && vcs -full64 -f master && ./simv -gui
+```
+`main.v` has no `$finish`: run until the core reaches the `END` loop, then read the counters from R0–R4. Running the three perf tests (checked with Cadence Xcelium) gives:
+
+| Test | Mem accesses | L1 hits | L1 misses | L2 hits | L2 misses |
+|---|---|---|---|---|---|
+| `test_perf_1_stride4` | 90 | 38 | 52 | 22 | 30 |
+| `test_perf_2_stride8` | 90 | 34 | 56 | 22 | 34 |
+| `test_perf_3_stride16` | 90 | 34 | 56 | 19 | 37 |
 
 ---
 
@@ -132,6 +146,7 @@ The full SoC's total power was reported at about **287.6 mW**.
 ```
 ARM-SOC/
 ├── rtl/                 # SoC RTL, cache variants, SSP, test benches, main.v test environment
+│   └── arm_core/        # Course-provided ARM core RTL and models2/ cell library
 ├── images/              # ARM assembly test programs and the assembler
 ├── Final_Analysis/      # Design Compiler area/timing/power reports
 ├── DVE_FIles/           # RTL snapshot + DC logs for timing/APR runs

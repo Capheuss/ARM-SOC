@@ -21,39 +21,40 @@
 +libext+.v+
 // NOTE: should be the path below, but verilog has hardcoded maximum
 // path length restriction, need to make local link to $ACSCADE/models/verilog.
--y models2
-detect_skip.v
-forward.v
-exc.v
+-y arm_core/models2
++incdir+arm_core
+arm_core/detect_skip.v
+arm_core/forward.v
+arm_core/exc.v
 
-din.v
-dout.v
-ar.v
-ir.v
-aop.v
-bop.v
+arm_core/din.v
+arm_core/dout.v
+arm_core/ar.v
+arm_core/ir.v
+arm_core/aop.v
+arm_core/bop.v
 
-count.v
-getregfromlist.v
-getreg.v
+arm_core/count.v
+arm_core/getregfromlist.v
+arm_core/getreg.v
 
-regfile_struct.v
-decode_addresses.v
-regfile.v
+arm_core/regfile_struct.v
+arm_core/decode_addresses.v
+arm_core/regfile.v
 
-mapaluops.v 
-aluflags.v
-arm_alu.v
+arm_core/mapaluops.v 
+arm_core/aluflags.v
+arm_core/arm_alu.v
 
-shift_carry.v
-shift.v
+arm_core/shift_carry.v
+arm_core/shift.v
 
-arm_ctrl_struct.v
-arm_ctrl_comb.v
+arm_core/arm_ctrl_struct.v
+arm_core/arm_ctrl_comb.v
 
-arm_dp.v
+arm_core/arm_dp.v
 
-arm.v
+arm_core/arm.v
 
 main.v
 
