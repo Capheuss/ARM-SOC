@@ -152,7 +152,7 @@ module CacheMemoryController (
                                 CONTROLLER_CONFIG <= data_buffer & `CONTROLLER_CONFIG_WRITE_MASK;
 
                                 // bit 1 invalidates caches
-                                if ( data_buffer & ` CONTROLLER_CONFIG_INVALIDATE_RESET_MASK ) begin
+                                if ( data_buffer & `CONTROLLER_CONFIG_INVALIDATE_RESET_MASK ) begin
                                     // invalidate caches and reset counters
                                     invalidate_caches <= 1'b1;
                                     MEM_ACCESS_COUNTER <= 32'b0;
