@@ -37,7 +37,7 @@ MOV R0, 000000000000
 # pipeline latency of the above 3 instructions
 
 # Setup cache performance register addresses
-# Reserving R8-R12 for these register addresses
+# Reserving R7-R13 for these register addresses
 MOV R0, 000000000000
 MOV R1, 000000001011
 MOV R2, 000000000001
@@ -58,12 +58,18 @@ MOV R10, R4
 ADD R4, R4, R3
 # R11 = L2_MISS_COUNTER_ADDR
 MOV R11, R4
+ADD R4, R4, R3
+# R4 holds 0x814 (controller config register, already in R12)
+ADD R4, R4, R3
+# R13 = CYCLE_COUNTER_ADDR
+MOV R13, R4
 # Get performance data and place in R0-R5
 LDR R0, [R7]    # MEM_ACCESS_COUNTER_ADDR
 LDR R1, [R8]    # L1_HIT_COUNTER_ADDR
 LDR R2, [R9]    # L1_MISS_COUNTER_ADDR
 LDR R3, [R10]   # L2_HIT_COUNTER_ADDR
 LDR R4, [R11]   # L2_MISS_COUNTER_ADDR
+LDR R5, [R13]   # CYCLE_COUNTER_ADDR
 # END TEST PROGRAM
 
 END:

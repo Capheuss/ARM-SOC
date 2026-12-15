@@ -14,19 +14,23 @@ This project builds a small system-on-chip around the course's pipelined ARM pro
 We wrote the design in Verilog, verified it in simulation with ARM assembly test programs, and synthesized it with Synopsys Design Compiler on the 45 nm `gscl45nm` standard-cell library. The synthesized netlist was then prepared for automatic place-and-route (APR).
 
 ```
- ┌───────────┐  addr/data/r/w   ┌──────────────────────┐   Wishbone    ┌────────────────────────┐
- │  ARM core │ ───────────────▶ │  WBBI                │ ────────────▶ │  Cache/Memory          │
- │ (phi1/2)  │ ◀─────────────── │  Wishbone Bus        │ ◀──────────── │  Controller            │
- └─────▲─────┘   arm_pause      │  Interface           │  data/ack     │  + perf counters       │
-       │                        │  (Master ◀──▶ Slave) │               └───┬───────┬───────┬────┘
- ┌─────┴─────┐                  └──────────────────────┘                   │       │       │
- │  CMU      │  two-phase clocks; stalls the core while                    ▼       ▼       ▼
- │ (clocks)  │  a memory transaction is in flight                    ┌───────┐┌───────┐┌────────┐
- └───────────┘                                                       │  L1 $ ││  L2 $ ││ Memory │
-                                                                     └───────┘└───────┘└────────┘
- ┌──────────────────────────────────────────────┐
- │  SSP: TX/RX FIFOs + serial TX/RX logic       │ ◀──▶ SSPTXD / SSPRXD / SSPCLK / SSPFSS
- └──────────────────────────────────────────────┘
+┌─────────────┐  addr/data/r/w    ┌──────────────────┐    Wishbone   ┌────────────────────────┐
+│  ARM core   │ ────────────────> │  WBBI            │ ────────────> │  Cache/Memory          │
+│  (phi1/2)   │ <──────────────── │  Wishbone bus    │ <──────────── │  Controller            │
+└──────^──────┘    read data      │  interface       │    data/ack   │  + perf counters       │
+       │ phi1/phi2                │  (Master/Slave)  │               └───┬───────┬────────┬───┘
+┌──────┴──────┐    arm_pause      │                  │                   │       │        │
+│  CMU        │ <──────────────── │                  │                   v       v        v
+│  (clocks)   │                   └────────┬─────────┘               ┌──────┐┌──────┐┌────────┐
+└─────────────┘                            │                         │ L1 $ ││ L2 $ ││ Memory │
+                                           │                         └──────┘└──────┘└────────┘
+                                           │ Wishbone
+                                           v
+                                  ┌──────────────────┐
+                                  │  SSP             │
+                                  │  TX/RX FIFOs +   │ <──> SSPTXD / SSPRXD / SSPCLK / SSPFSS
+                                  │  serial TX/RX    │
+                                  └──────────────────┘
 ```
 
 ---
@@ -97,7 +101,7 @@ Test benches in `rtl/` exercise the controller on its own and with caches and me
 
 The full-system test environment is `rtl/main.v`. It runs ARM assembly programs from `images/` on the core, through the bus and cache hierarchy:
 - `simple_instruction_test.asm` — basic instruction and memory test
-- `test_perf_1_stride4.asm`, `test_perf_2_stride8.asm`, `test_perf_3_stride16.asm` — memory-access patterns with strides of 4, 8 and 16 bytes. Each one enables the performance counters and then measures L1/L2 hit and miss behavior.
+- `test_perf_1_stride4.asm`, `test_perf_2_stride8.asm`, `test_perf_3_stride16.asm` — memory-access patterns with strides of 4, 8 and 16 bytes. Each one enables the performance counters and then measures L1/L2 hit and miss behavior and the cycle count.
 - `test_template.asm` — template for new tests. It invalidates the caches, then resets and enables the counters.
 
 `images/asm_arm` assembles a `.asm` program and prints the hex image, which `memoryFile.v` loads from `images/mem.data`.
@@ -110,13 +114,13 @@ The pipelined ARM core (datapath, control, register file, ALU, shifter, and the 
 cd images && ./asm_arm test_perf_1_stride4.asm > mem.data
 cd ../rtl && vcs -full64 -f master && ./simv -gui
 ```
-`main.v` has no `$finish`: run until the core reaches the `END` loop, then read the counters from R0–R4. Running the three perf tests (checked with Cadence Xcelium) gives:
+`main.v` has no `$finish`: run until the core reaches the `END` loop, then read the counters from R0–R5 (R5 is the cycle counter at `0x818`). Running the three perf tests (checked with Cadence Xcelium) gives:
 
-| Test | Mem accesses | L1 hits | L1 misses | L2 hits | L2 misses |
-|---|---|---|---|---|---|
-| `test_perf_1_stride4` | 90 | 38 | 52 | 22 | 30 |
-| `test_perf_2_stride8` | 90 | 34 | 56 | 22 | 34 |
-| `test_perf_3_stride16` | 90 | 34 | 56 | 19 | 37 |
+| Test | Mem accesses | L1 hits | L1 misses | L2 hits | L2 misses | Cycles |
+|---|---|---|---|---|---|---|
+| `test_perf_1_stride4` | 90 | 38 | 52 | 22 | 30 | 3,258 |
+| `test_perf_2_stride8` | 90 | 34 | 56 | 22 | 34 | 3,654 |
+| `test_perf_3_stride16` | 90 | 34 | 56 | 19 | 37 | 3,924 |
 
 ---
 
